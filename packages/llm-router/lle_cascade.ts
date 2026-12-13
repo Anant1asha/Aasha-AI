@@ -5,7 +5,7 @@
  *
  * Layer 1 (DETERMINISTIC): Local WM dictionary lookup     — 0 API cost, <1ms
  * Layer 2 (DETERMINISTIC): Google Translate free endpoint — 0 API cost, ~500ms
- * Layer 3 (FREE LLM):      gemini-2.0-flash-exp:free      — 0 API cost, ~2-5s
+ * Layer 3 (FREE LLM):      nemotron-3.5-lightning:free    — 0 API cost, ~2-5s
  *
  * MATH INSULATION: All terms pass MathInsulator BEFORE any layer.
  * Mathematical variables (x, y, a, b) and LaTeX expressions are NEVER translated.
@@ -106,7 +106,7 @@ async function googleTranslateFree(
 }
 
 // ---------------------------------------------------------------------------
-// Layer 3: gemini-2.0-flash-exp:free via OpenRouter (Tier 1 — FREE)
+// Layer 3: nemotron-3.5-lightning:free via OpenRouter (Tier 1 — FREE)
 // ---------------------------------------------------------------------------
 
 async function openrouterIndicLLM(
@@ -141,7 +141,7 @@ async function openrouterIndicLLM(
         'X-Title': 'Aasha AI LLE',
       },
       body: JSON.stringify({
-        model: 'google/gemini-2.0-flash-exp:free',
+        model: 'nvidia/nemotron-3.5-lightning:free',
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: `Translate: "${term}"` },
@@ -253,7 +253,7 @@ export async function translateTerm(
     return result;
   }
 
-  // Layer 3: gemini-2.0-flash-exp:free via OpenRouter (free LLM, ~3-5s)
+  // Layer 3: nemotron-3.5-lightning:free via OpenRouter (free LLM, ~3-5s)
   const llmResult = await openrouterIndicLLM(term, lang, config.name, config.script);
   if (llmResult) {
     autoPersistToDictionary(term, lang, llmResult);

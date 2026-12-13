@@ -52,8 +52,31 @@ AASHA_TASK_QUESTIONS = {
     "needs_tools": {
         "type": "noul",
         "instructions": "Does this task require executing code, tools, file editing, or browser automation?"
+    },
+    "resource_layer": {
+        "type": "choice",
+        "instructions": "Which prebuilt OSS resource layer best fits this request before building anything from scratch?",
+        "criteria": {
+            "layer_1_sim": "science, math, or vocational simulation (PhET, H5P, CircuitJS1, JSXGraph, Khan Perseus)",
+            "layer_2_2d_game_physics": "2D HTML5 game or rigid-body physics (GDevelop, Phaser, PixiJS, Matter.js, Planck.js, Excalibur.js)",
+            "layer_3_3d_webgl": "3D WebGL/WebGPU scene, anatomy/molecular/machinery GLB model (Three.js, Three-stdlib, PlayCanvas, Babylon.js)",
+            "layer_4_diagram_animation": "keyframe animation, whiteboard, concept map, or sprite asset (Lottie-Web, GSAP, Excalidraw, tldraw, Kenney.nl)",
+            "none": "pure text analysis, translation, or non-visual assessment"
+        }
     }
 }
+
+def classify_resource_layer(text: str) -> str:
+    lower = (text or "").lower()
+    if any(m in lower for m in ["three.js", "threejs", "three-stdlib", "webgl", "webgpu", "playcanvas", "babylon", "orbitcontrols", "gltfloader", "dracoloader", ".glb", "3d ", " 3d", "pbr", "anatomy model", "molecular"]):
+        return "layer_3_3d_webgl"
+    if any(m in lower for m in ["gdevelop", "phaser", "pixijs", "pixi", "matter.js", "matter-js", "planck.js", "box2d", "excalibur", "2d game", "platformer", "rigid-body", "rigid body", "newton's cradle", "inclined plane", "pulley", "sprite atlas", "tilemap"]):
+        return "layer_2_2d_game_physics"
+    if any(m in lower for m in ["lottie", "gsap", "excalidraw", "tldraw", "kenney", "keyframe", "timeline-scrub", "whiteboard", "concept map", "explainer", "cell division", "water cycle", "engine stroke", "isometric tile", "diagram"]):
+        return "layer_4_diagram_animation"
+    if any(m in lower for m in ["phet", "phetsims", "circuitjs", "jsxgraph", "perseus", "h5p", "simulation", "circuit", "pendulum", "projectile", "laser", "neuron", "fraction", "number line", "vocational", "ncvet", "calculus", "geometry"]):
+        return "layer_1_sim"
+    return "none"
 
 _ROUTER_INSTANCE = None
 
@@ -143,6 +166,10 @@ def classify(text: str) -> dict:
                 noul = answers["needs_tools"].get("noul", 0.0)
                 needs_tools_val = noul > 0.5
 
+            layer_choice = classify_resource_layer(text)
+            if layer_choice == "none" and "resource_layer" in answers:
+                layer_choice = answers["resource_layer"].get("choice", "none")
+
             latency = (time.perf_counter() - t0) * 1000.0
             return {
                 "task_type": task_choice,
@@ -150,6 +177,8 @@ def classify(text: str) -> dict:
                 "probabilities": {k: round(float(v), 4) for k, v in task_probs.items()},
                 "difficulty_score": round(float(diff_score), 2),
                 "needs_tools": needs_tools_val,
+                "resource_layer": layer_choice,
+                "discover_before_build": layer_choice != "none" or task_choice in ("coding", "design"),
                 "script": script,
                 "is_indic": is_indic,
                 "source": "laya_system1_decision",
@@ -168,10 +197,13 @@ def classify(text: str) -> dict:
     elif any(k in lower for k in ["syllabus", "curriculum", "pedagogy", "lesson plan", "spec", "proposal"]):
         task_type = "design"
 
+    layer_choice = classify_resource_layer(text)
     latency = (time.perf_counter() - t0) * 1000.0
     return {
         "task_type": task_type,
         "confidence": 0.70,
+        "resource_layer": layer_choice,
+        "discover_before_build": layer_choice != "none" or task_type in ("coding", "design"),
         "script": script,
         "is_indic": is_indic,
         "source": "heuristic_fallback",

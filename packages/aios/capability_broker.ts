@@ -256,7 +256,7 @@ export class CapabilityBroker {
         return {
           harness: 'antigravity',
           modelTier: 1,
-          model: 'meta-llama/llama-3.1-8b-instruct:free',
+          model: 'nvidia/nemotron-3.5-lightning:free',
           rationale: 'Antigravity has full repo read access. Tier 1 free pool for analysis.',
           hilRequired,
           verificationRequired: false,
@@ -271,8 +271,8 @@ export class CapabilityBroker {
           modelTier: 2,
           model: isLarge
             ? 'claude-3-5-sonnet-20241022'
-            : 'qwen/qwen-2.5-coder-32b-instruct:free',
-          rationale: `Tier 2 coding task. ${isLarge ? 'Large context → Claude Sonnet.' : 'Standard → qwen-2.5-coder:free (0 cost).'}`,
+            : 'nvidia/nemotron-3.5-lightning:free',
+          rationale: `Tier 2 coding task. ${isLarge ? 'Large context → Claude Sonnet.' : 'Standard → nemotron-3.5-lightning:free (0 cost).'}`,
           hilRequired,
           verificationRequired: true,
           confidence: 'VERIFIED',

@@ -1,0 +1,9 @@
+node_modules
+npm-debug.log*
+offline_sync.db*
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+coverage

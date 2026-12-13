@@ -116,7 +116,8 @@ export class V6Compiler {
         subject: ir.chapter_metadata.subject || 'General',
         grade: ir.chapter_metadata.grade,
         board: ir.chapter_metadata.board,
-        mechanics: [requirement.interaction_type],
+        mechanics: [requirement.interaction_type || 'interactive_lab'],
+        preferred_layer: (requirement.interaction_model as any) || undefined,
         offline_required: true,
       }),
     }));
@@ -163,7 +164,14 @@ export class V6Compiler {
             subject: ir.chapter_metadata.subject || 'Math',
             topic: ir.chapter_metadata.title || 'Concept',
             topicSlug: ir.chapter_metadata.chapter_id || 'ch1',
-            grade: ir.chapter_metadata.grade || 8
+            grade: ir.chapter_metadata.grade || 8,
+            resourceLayer: simulationMatch?.result.resource_layer,
+            capabilityMatches: capabilityMatches.map((m) => ({
+              capability_id: m.capability_id,
+              foundation_id: m.result.foundation_id,
+              resource_layer: m.result.resource_layer,
+              tier: m.result.tier,
+            })),
           });
 
     // 2. Generate Standalone Offline HTML Package
@@ -258,8 +266,12 @@ export class V6Compiler {
 <dialog id="wordDialog">
   <div class="dlg-word" id="dlgWord"></div>
   <div class="dlg-hindi" id="dlgHindi"></div>
+  <div class="dlg-desc" id="dlgPhonetics" style="color:#38BDF8;font-family:monospace;margin-bottom:4px;"></div>
   <div class="dlg-desc" id="dlgDesc">Hindi / हिन्दी शब्द</div>
-  <button class="dlg-close" onclick="document.getElementById('wordDialog').close()">OK</button>
+  <div style="display:flex;gap:8px;margin-top:8px;">
+    <button class="dlg-close" id="dlgSpeakBtn" type="button" style="background:#0F766E;" onclick="window.aashaSpeakWord && window.aashaSpeakWord()">🔊 Speak / सुनें</button>
+    <button class="dlg-close" type="button" onclick="document.getElementById('wordDialog').close()">OK</button>
+  </div>
 </dialog>
 
 <div class="celebration" id="celebOv">
@@ -462,27 +474,27 @@ function insulateMathContent(raw) {
   if (!raw) return { text: '', tokens: {} };
   var tokens = {};
   var c = 0;
-  raw = raw.replace(/\\\[([\s\S]*?)\\\]/g, function(m, inner){
+  raw = raw.replace(/\\\\\\\[([\\s\\S]*?)\\\\\\\]/g, function(m, inner){
     var k = '__AASHA_MATH_' + (c++) + '__';
     tokens[k] = formatKatexMath(inner);
     return k;
   });
-  raw = raw.replace(/\\\(([\s\S]*?)\\\)/g, function(m, inner){
+  raw = raw.replace(/\\\\\\\(([\\s\\S]*?)\\\\\\\)/g, function(m, inner){
     var k = '__AASHA_MATH_' + (c++) + '__';
     tokens[k] = formatKatexMath(inner);
     return k;
   });
-  raw = raw.replace(/\$\$([\s\S]*?)\$\$/g, function(m, inner){
+  raw = raw.replace(/\\$\\$([\\s\\S]*?)\\$\\$/g, function(m, inner){
     var k = '__AASHA_MATH_' + (c++) + '__';
     tokens[k] = formatKatexMath(inner);
     return k;
   });
-  raw = raw.replace(/\$([^\$\n]+?)\$/g, function(m, inner){
+  raw = raw.replace(/\\$([^\\$\\n]+?)\\$/g, function(m, inner){
     var k = '__AASHA_MATH_' + (c++) + '__';
     tokens[k] = formatKatexMath(inner);
     return k;
   });
-  raw = raw.replace(/<span[^>]*class=["'][^"']*(?:math-var|katex-math)[^"']*["'][^>]*>[\s\S]*?<\/span>/gi, function(m){
+  raw = raw.replace(/<span[^>]*class=["'][^"']*(?:math-var|katex-math)[^"']*["'][^>]*>[\\s\\S]*?<\\/span>/gi, function(m){
     var k = '__AASHA_MATH_' + (c++) + '__';
     tokens[k] = m;
     return k;
@@ -490,28 +502,48 @@ function insulateMathContent(raw) {
   return { text: raw, tokens: tokens };
 }
 
-// ── Bilingual rt() with KaTeX Math Restoration ───────────────────────────
-const WM=(IR.content_blocks[0]?.hindi_translation?.word_map)||{};
+// ── Bilingual rt() with Multi-Block WordMap, Math Restoration & Escaping ──
+const WM = {};
+const WM_REV = {};
+const PHONETICS_MAP = {};
+(IR.content_blocks || []).forEach(function(blk){
+  const wm = blk?.hindi_translation?.word_map || {};
+  const ph = blk?.hindi_translation?.phonetics || '';
+  Object.keys(wm).forEach(function(k){
+    WM[k] = wm[k];
+    if (wm[k]) WM_REV[String(wm[k]).trim()] = k;
+    if (ph && !PHONETICS_MAP[k]) PHONETICS_MAP[k] = ph;
+  });
+});
+function escAttr(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
 function rt(text){
   if(!text)return '';
   var ins = insulateMathContent(String(text));
   var raw = ins.text;
   var tokens = ins.tokens;
+  const hi = window.AashaLang?.get()==='hi';
+  const activeMap = hi && Object.keys(WM_REV).length > 0 ? Object.assign({}, WM, WM_REV) : WM;
 
-  if (Object.keys(WM).length > 0) {
-    const keys=Object.keys(WM).sort((a,b)=>b.length-a.length);
+  if (Object.keys(activeMap).length > 0) {
+    const keys=Object.keys(activeMap).sort((a,b)=>b.length-a.length);
     let out='',i=0;
     while(i<raw.length){
       if(raw[i]==='<'){const ci=raw.indexOf('>',i);if(ci>=0){out+=raw.slice(i,ci+1);i=ci+1;continue;}}
       let matched=false;
-      if(i===0||!/[a-zA-Z]/.test(raw[i-1])){
-        for(const k of keys){
-          const sub=raw.slice(i,i+k.length);
-          if(sub.toLowerCase()===k.toLowerCase()){
-            const ai=i+k.length;if(ai<raw.length&&/[a-zA-Z]/.test(raw[ai]))continue;
-            out+='<span class="word" data-w="'+sub.toLowerCase()+'" data-h="'+(WM[k]||'')+'">'+sub+'</span>';
-            i+=k.length;matched=true;break;
-          }
+      const isAsciiWordStart = i===0||!/[a-zA-Z]/.test(raw[i-1]);
+      for(const k of keys){
+        const isAsciiKey = /^[a-zA-Z0-9\s-]+$/.test(k);
+        if(isAsciiKey && !isAsciiWordStart) continue;
+        const sub=raw.slice(i,i+k.length);
+        if(sub.toLowerCase()===k.toLowerCase()){
+          const ai=i+k.length;
+          if(isAsciiKey && ai<raw.length && /[a-zA-Z]/.test(raw[ai]))continue;
+          const meaning = activeMap[k] || '';
+          const phon = PHONETICS_MAP[k] || PHONETICS_MAP[meaning] || '';
+          out+='<span class="word" data-w="'+escAttr(sub)+'" data-h="'+escAttr(meaning)+'" data-p="'+escAttr(phon)+'">'+sub+'</span>';
+          i+=k.length;matched=true;break;
         }
       }
       if(!matched){out+=raw[i];i++;}
@@ -521,27 +553,11 @@ function rt(text){
 
   for (var k in tokens) {
     if (raw.indexOf(k) !== -1) {
-      raw = raw.replace(new RegExp(k, 'g'), tokens[k]);
+      var val = tokens[k];
+      raw = raw.split(k).join(val);
     }
   }
   return raw;
-}
-  while(i<text.length){
-    if(text[i]==='<'){const ci=text.indexOf('>',i);if(ci>=0){out+=text.slice(i,ci+1);i=ci+1;continue;}}
-    let matched=false;
-    if(i===0||!/[a-zA-Z]/.test(text[i-1])){
-      for(const k of keys){
-        const sub=text.slice(i,i+k.length);
-        if(sub.toLowerCase()===k.toLowerCase()){
-          const ai=i+k.length;if(ai<text.length&&/[a-zA-Z]/.test(text[ai]))continue;
-          out+='<span class="word" data-w="'+sub.toLowerCase()+'" data-h="'+WM[k]+'">'+sub+'</span>';
-          i+=k.length;matched=true;break;
-        }
-      }
-    }
-    if(!matched){out+=text[i];i++;}
-  }
-  return out;
 }
 
 // ── ExperienceGraph Walker ─────────────────────────────────────────────
@@ -721,13 +737,16 @@ class V6Exp {
   _renderRemediation(){
     const c=this.ir.concept_graph[0];const m=this.ir.misconceptions[0];
     const hi=window.AashaLang?.get()==='hi';
+    const cBody = hi?(c?.definition_hindi_math_insulated||c?.definition_hindi||c?.definition_math_insulated):(c?.definition_raw||c?.definition_math_insulated)||'';
+    const mBody = m ? (hi?(m.description_hindi||m.description):m.description) : '';
     this._s(
       '<div class="remediation"><div class="remediation-title">📚 '+(hi?'फिर से देखें: ':'Revisit: ')+(hi?(c?.name_hindi||c?.name):(c?.name||'Concept'))+'</div>'+
-      '<div class="remediation-body">'+(hi?(c?.definition_hindi_math_insulated||c?.definition_hindi||c?.definition_math_insulated):(c?.definition_raw||c?.definition_math_insulated)||'')+'</div></div>'+
+      '<div class="remediation-body">'+rt(cBody)+'</div></div>'+
       (m?'<div class="remediation" style="margin-top:10px;"><div class="remediation-title">⚠️ '+(hi?'गलतफहमी':'Misconception')+'</div>'+
-      '<div class="remediation-body">'+(hi?(m.description_hindi||m.description):m.description)+'</div></div>':'')
+      '<div class="remediation-body">'+rt(mBody)+'</div></div>':'')
     );
-    this._n('<button class="nav-btn primary" id="continueBtn" onclick="exp.retry()">Try Again ↩</button>');
+    this._bindWT();
+    this._n('<button class="nav-btn primary" id="continueBtn" onclick="exp.retry()">'+(hi?'फिर कोशिश करें ↩':'Try Again ↩')+'</button>');
   }
 
   _renderComplete(){
@@ -745,12 +764,13 @@ class V6Exp {
   }
 
   _masteryReport(){
+    const hi=window.AashaLang?.get()==='hi';
     let h='<div style="margin-top:16px;text-align:left;">';
     for(const c of this.ir.concept_graph){
       const m=this.bus.getMastery(c.id);const p=Math.round(m.compositeMastery*100);
       const st=p>=80?'✅':p>=60?'⚠️':'❌';
       h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">'+
-        '<span>'+st+'</span><span style="flex:1;font-size:13px;color:#F1F5F9;">'+c.name+'</span>'+
+        '<span>'+st+'</span><span style="flex:1;font-size:13px;color:#F1F5F9;">'+(hi?(c.name_hindi||c.name):c.name)+'</span>'+
         '<div class="mastery-track" style="width:80px;"><div class="mastery-fill" style="width:'+p+'%"></div></div>'+
         '<span class="mastery-pct">'+p+'%</span></div>';
     }
@@ -852,55 +872,38 @@ class V6Exp {
     if(ov){document.getElementById('celebIcon').textContent=icon;document.getElementById('celebMsg').textContent=msg;ov.classList.add('show');setTimeout(()=>ov.classList.remove('show'),1100);}
   }
   _bindWT(){
+    window.aashaSpeakWord = function(){
+      try {
+        if (!('speechSynthesis' in window)) return;
+        const w = document.getElementById('dlgWord')?.textContent || '';
+        const h = document.getElementById('dlgHindi')?.textContent || '';
+        window.speechSynthesis.cancel();
+        if (w) {
+          const u1 = new SpeechSynthesisUtterance(w);
+          u1.lang = /[\u0900-\u097F]/.test(w) ? 'hi-IN' : 'en-IN';
+          u1.rate = 0.92;
+          window.speechSynthesis.speak(u1);
+        }
+        if (h) {
+          const u2 = new SpeechSynthesisUtterance(h);
+          u2.lang = /[\u0900-\u097F]/.test(h) ? 'hi-IN' : 'en-IN';
+          u2.rate = 0.92;
+          window.speechSynthesis.speak(u2);
+        }
+      } catch {}
+    };
     document.querySelectorAll('.word').forEach(el=>{
       el.addEventListener('click',()=>{
-        document.getElementById('dlgWord').textContent=el.dataset.w;
-        document.getElementById('dlgHindi').textContent=el.dataset.h;
+        document.getElementById('dlgWord').textContent=el.dataset.w||'';
+        document.getElementById('dlgHindi').textContent=el.dataset.h||'';
+        const phEl=document.getElementById('dlgPhonetics');
+        if(phEl) phEl.textContent=el.dataset.p?('['+el.dataset.p+']'):'';
         document.getElementById('wordDialog').showModal();
       });
     });
   }
   _initSim(){
-    const el=document.getElementById('simLab');if(!el)return;
-    const svg=document.getElementById('scaleSvg');if(!svg)return;
-    const parent=this;
-    class BalanceScaleAdapter extends AashaExperienceAdapter {
-      constructor(){
-        super({foundationId:'F01',foundationName:'Escape Run',experienceId:'balance-scale'});
-        this.targetX=2;this.targetUnits=4;this.curX=0;this.curUnits=0;
-      }
-      mount(c){this.container=c;this.updateUI();}
-      add(t){
-        if(t==='x')this.curX++;if(t==='1')this.curUnits++;
-        this.emitTelemetry('term_added',{type:t,curX:this.curX,curUnits:this.curUnits});
-        this.updateUI();
-      }
-      reset(){
-        this.curX=0;this.curUnits=0;
-        this.emitTelemetry('reset',{});
-        this.updateUI();
-      }
-      updateUI(){
-        const isBalanced=(this.curX===this.targetX&&this.curUnits===this.targetUnits);
-        const diff=Math.max(-15,Math.min(15,((this.curX*5+this.curUnits)-(this.targetX*5+this.targetUnits))*2));
-        const svg=document.getElementById('scaleSvg');if(svg)svg.style.transform='rotate('+diff+'deg)';
-        const txt=document.getElementById('rightPanText');
-        if(txt){
-          let s='';if(this.curX>0)s+=(this.curX===1?'x':this.curX+'x');
-          if(this.curUnits>0)s+=(s?' + ':'')+this.curUnits;
-          txt.textContent=s||'0';
-        }
-        const st=document.getElementById('balanceStatus');
-        if(st){
-          if(isBalanced)st.innerHTML='<span style="color:#34D399;font-weight:700;">🎉 Perfectly Balanced! 2x + 4 = 2x + 4</span>';
-          else if(this.curX*5+this.curUnits<this.targetX*5+this.targetUnits)st.textContent='Right pan is lighter. Keep adding terms.';
-          else st.textContent='Right pan is heavier! Hit Reset to balance.';
-        }
-        this.emitStateChange({isBalanced,curX:this.curX,curUnits:this.curUnits});
-      }
-    }
-    this.simAdapter=new BalanceScaleAdapter();
-    if(el.bindAdapter)el.bindAdapter(this.simAdapter);
+    // Simulation initialization is handled inside <aasha-sim> custom element.
   }
   simAdd(t){if(this.simAdapter)this.simAdapter.add(t);}
   simAddX(){this.simAdd('x');}

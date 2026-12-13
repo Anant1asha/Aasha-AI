@@ -87,3 +87,65 @@ def test_create_adapter_factory():
     adapter = create_adapter(provider="openai", cache_dir="/tmp/test_cache")
     assert adapter.provider == "openai"
     assert adapter.model == "gpt-4o-mini"
+
+
+def test_9router_disables_external_openrouter_fallback_by_default(tmp_path, monkeypatch):
+    monkeypatch.delenv("ALLOW_EXTERNAL_LLM_FALLBACK", raising=False)
+    adapter = LLMAdapter(
+        provider="9router",
+        cache_dir=str(tmp_path / "cache"),
+        max_retries=1,
+        backoff_base=0.0,
+        backoff_max=0.0,
+    )
+    assert adapter.allow_external_fallback is False
+
+    with patch.object(adapter, "_post_chat_completions", side_effect=ConnectionRefusedError("9router down")), \
+         patch.object(adapter, "_call_openrouter", side_effect=AssertionError("Should not fall back to OpenRouter")):
+        with pytest.raises(LLMGenerationError, match="external OpenRouter fallback is disabled"):
+            adapter._call_9router("sys", "usr")
+
+
+def test_auto_provider_and_explicit_opt_in_allow_openrouter_fallback(tmp_path, monkeypatch):
+    monkeypatch.delenv("ALLOW_EXTERNAL_LLM_FALLBACK", raising=False)
+    auto_adapter = LLMAdapter(
+        provider="auto",
+        cache_dir=str(tmp_path / "cache_auto"),
+        max_retries=1,
+        backoff_base=0.0,
+        backoff_max=0.0,
+    )
+    assert auto_adapter.allow_external_fallback is True
+
+    with patch.object(auto_adapter, "_post_chat_completions", side_effect=ConnectionRefusedError("9router down")), \
+         patch.object(auto_adapter, "_call_openrouter", return_value='{"ok": true}') as mock_openrouter:
+        assert auto_adapter._call_9router("sys", "usr") == '{"ok": true}'
+        mock_openrouter.assert_called_once_with("sys", "usr")
+
+    opt_in_adapter = LLMAdapter(
+        provider="9router",
+        cache_dir=str(tmp_path / "cache_opt"),
+        max_retries=1,
+        backoff_base=0.0,
+        backoff_max=0.0,
+        allow_external_fallback=True,
+    )
+    with patch.object(opt_in_adapter, "_post_chat_completions", side_effect=ConnectionRefusedError("9router down")), \
+         patch.object(opt_in_adapter, "_call_openrouter", return_value='{"ok": true}') as mock_openrouter:
+        assert opt_in_adapter._call_9router("sys", "usr") == '{"ok": true}'
+        mock_openrouter.assert_called_once_with("sys", "usr")
+
+
+@pytest.mark.parametrize("configured_retries", [1, 2, 4])
+def test_retry_policy_uses_configured_max_retries(tmp_path, configured_retries):
+    adapter = LLMAdapter(
+        provider="openai",
+        cache_dir=str(tmp_path / f"cache_{configured_retries}"),
+        max_retries=configured_retries,
+        backoff_base=0.0,
+        backoff_max=0.0,
+    )
+    with patch.object(adapter, "_call_provider", side_effect=LLMGenerationError("transient")) as mock_call:
+        with pytest.raises(LLMGenerationError):
+            adapter._call_with_retry("sys", "usr")
+        assert mock_call.call_count == configured_retries

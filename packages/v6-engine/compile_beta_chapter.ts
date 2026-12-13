@@ -3,6 +3,7 @@ import * as path from 'path';
 import { IRAssembler, AgentProposalsInput } from '../canonical-ir/ir_assembler';
 import { validateCanonicalIR } from '../canonical-ir/canonical_ir_schema';
 import { V6Compiler } from './v6_compiler';
+import { evaluateQualityFloor } from './quality_floor_gate';
 
 // Full Agent Proposals for Class 7 Mathematics: Algebraic Expressions
 const betaProposal: AgentProposalsInput = {
@@ -32,15 +33,21 @@ const betaProposal: AgentProposalsInput = {
   raw_concepts: [
     {
       name: 'Terms and Coefficients',
+      name_hindi: 'पद और गुणांक',
       definition: 'An algebraic expression is formed from terms. For example, in \\(4x^2 - 3xy\\), the terms are \\(4x^2\\) and \\(-3xy\\). In the term \\(4x^2\\), 4 is the numerical coefficient and \\(x^2\\) is the variable factor.',
+      definition_hindi: 'बीजीय व्यंजक पदों से बनता है। उदाहरण के लिए, \\(4x^2 - 3xy\\) में पद \\(4x^2\\) और \\(-3xy\\) हैं। पद \\(4x^2\\) में 4 संख्यात्मक गुणांक है और \\(x^2\\) चर गुणनखंड है।',
     },
     {
       name: 'Like and Unlike Terms',
+      name_hindi: 'समान और असमान पद',
       definition: 'Terms having the exact same algebraic factors are called like terms, such as \\(2xy\\) and \\(-5xy\\). Terms with different algebraic factors are unlike terms, such as \\(2xy\\) and \\(2x\\).',
+      definition_hindi: 'जिन पदों के बीजीय गुणनखंड बिल्कुल समान होते हैं उन्हें समान पद कहते हैं, जैसे \\(2xy\\) और \\(-5xy\\)। अलग-अलग बीजीय गुणनखंड वाले पद असमान पद होते हैं, जैसे \\(2xy\\) और \\(2x\\)।',
     },
     {
       name: 'Addition and Subtraction of Expressions',
+      name_hindi: 'व्यंजकों का योग और घटाव',
       definition: 'Only like terms can be combined by adding or subtracting their coefficients. For example, \\(7x + 5x = (7+5)x = 12x\\), whereas unlike terms such as \\(7x + 5y\\) cannot be merged.',
+      definition_hindi: 'केवल समान पदों को ही उनके गुणांकों को जोड़कर या घटाकर मिलाया जा सकता है। उदाहरण के लिए, \\(7x + 5x = (7+5)x = 12x\\), जबकि असमान पद जैसे \\(7x + 5y\\) को मिलाया नहीं जा सकता।',
     },
   ],
   raw_misconceptions: [
@@ -48,18 +55,21 @@ const betaProposal: AgentProposalsInput = {
       concept_name: 'Like and Unlike Terms',
       name: 'Add Unlike Terms',
       description: 'Student combines coefficients of different variables, treating unlike terms as like terms (e.g. \\(2x + 3y = 5xy\\) or \\(4x + 3 = 7x\\)).',
+      description_hindi: 'छात्र अलग-अलग चरों के गुणांकों को जोड़ देता है और असमान पदों को समान मान लेता है (जैसे \\(2x + 3y = 5xy\\))।',
       remediation: 'Terms with distinct variable factors cannot be combined into a single term; they remain separate in the sum.',
     },
     {
       concept_name: 'Terms and Coefficients',
       name: 'Sign Inversion Error',
       description: 'Student ignores the minus sign preceding a term, misidentifying negative coefficients as positive (e.g. coefficient of \\(-5x\\) reported as 5).',
+      description_hindi: 'छात्र पद के पहले लगे ऋण चिह्न को अनदेखा कर देता है और ऋणात्मक गुणांक को धनात्मक मान लेता है।',
       remediation: 'The sign immediately preceding a term belongs to its coefficient. For \\(-5x\\), the numerical coefficient is \\(-5\\).',
     },
     {
       concept_name: 'Like and Unlike Terms',
       name: 'Exponent Confusion',
       description: 'Student combines terms with the same variable letter but different exponents (e.g. treating \\(x^2\\) and \\(x\\) as like terms).',
+      description_hindi: 'छात्र समान चर लेकिन अलग-अलग घात वाले पदों को मिला देता है (जैसे \\(x^2\\) और \\(x\\) को समान पद मान लेना)।',
       remediation: 'Like terms require identical variables raised to identical powers. \\(x^2\\) and \\(x\\) have different powers and are unlike.',
     },
   ],
@@ -279,6 +289,12 @@ export function compileBetaChapter() {
   const compiled = V6Compiler.compilePair(canonicalIR, { requireFullSourceCoverage: false });
   if (compiled.errors.length > 0) {
     console.error('ERROR: V6 Compilation Failed:', compiled.errors);
+    process.exit(1);
+  }
+  const floorReport = evaluateQualityFloor(compiled.learningHtml, { requireFullLLE: false });
+  console.log('   Quality Floor Gate:', floorReport.passed ? 'PASSED' : 'FAILED', `(${floorReport.score}/${floorReport.max_score})`);
+  if (!floorReport.passed) {
+    console.error('ERROR: Quality Floor Gate Failed — Rebuild Required:', floorReport.deficits);
     process.exit(1);
   }
   console.log('   Source coverage:', compiled.sourceCoverage.status, '(' + compiled.sourceCoverage.fully_covered + '/' + compiled.sourceCoverage.total_items + ' mapped); source PDF hash:', compiled.sourceCoverage.source_hash_status);

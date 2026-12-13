@@ -36,6 +36,9 @@ class HTMLAssembler:
             raise FileNotFoundError(f"Template not found: {self.template_path}")
         with open(self.template_path, "r", encoding="utf-8") as f:
             self.template = f.read()
+        missing = [ph for ph in PLACEHOLDERS if ph not in self.template]
+        if missing:
+            raise ValueError(f"Template {self.template_path} missing required placeholders: {missing}")
 
     def _serialize(self, data: Any) -> str:
         """Serialize to JSON with ensure_ascii=False to preserve Devanagari."""

@@ -6,6 +6,7 @@ and supports resume from any stage via --from-stage.
 
 from __future__ import annotations
 
+import hashlib
 import json
 import logging
 import shutil
@@ -35,6 +36,17 @@ from ..synthesis import FrontendCodeSynthesizer
 from ..schemas.validator import validate_chapter_spec
 
 logger = logging.getLogger(__name__)
+
+MAX_CHILD_HTML_BYTES = 20_971_520
+
+
+def validate_child_bundle_size(size_bytes: int) -> int:
+    """Enforce the exact 20 MiB single-file child HTML5 bundle ceiling."""
+    if size_bytes > MAX_CHILD_HTML_BYTES:
+        raise ValueError(
+            f"BUNDLE_SIZE_EXCEEDED: {size_bytes} bytes exceeds {MAX_CHILD_HTML_BYTES} bytes"
+        )
+    return size_bytes
 
 
 class Orchestrator:
@@ -89,22 +101,45 @@ class Orchestrator:
         mode: str = "v5-engine",
     ) -> str:
         """Create a new job and return the job ID."""
+        pdf_path = Path(pdf_path)
+        if not pdf_path.is_file():
+            raise FileNotFoundError(f"SOURCE_FILE_MISSING: {pdf_path}")
+
+        pdf_bytes = pdf_path.read_bytes()
+        if not pdf_bytes.startswith(b"%PDF"):
+            raise ValueError(f"INVALID_PDF_HEADER: {pdf_path}")
+
+        source_sha256 = hashlib.sha256(pdf_bytes).hexdigest()
+        source_bytes = len(pdf_bytes)
+
         job_id = str(uuid.uuid4())
         work_dir = self.work_root / job_id
         work_dir.mkdir(parents=True, exist_ok=True)
 
-        # Copy PDF to work dir
-        pdf_path = Path(pdf_path)
-        if pdf_path.exists():
-            shutil.copy(str(pdf_path), str(work_dir / "source.pdf"))
+        shutil.copy(str(pdf_path), str(work_dir / "source.pdf"))
+
+        now_iso = self._now_iso()
+        source_manifest = {
+            "source_artifact_id": f"sha256:{source_sha256}",
+            "source_sha256": source_sha256,
+            "byte_size": source_bytes,
+            "filename": pdf_path.name,
+            "created_at": now_iso,
+        }
+        (work_dir / "source_manifest.json").write_text(
+            json.dumps(source_manifest, ensure_ascii=False, indent=2),
+            encoding="utf-8",
+        )
 
         job = Job(
             id=job_id,
             status="queued",
-            created_at=self._now_iso(),
-            updated_at=self._now_iso(),
+            created_at=now_iso,
+            updated_at=now_iso,
             input={
                 "source_pdf": pdf_path.name,
+                "source_pdf_sha256": source_sha256,
+                "source_pdf_bytes": source_bytes,
                 "subject": subject,
                 "grade": grade,
                 "provider": provider,

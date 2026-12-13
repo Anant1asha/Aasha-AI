@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
-  "generated_at_utc": "2026-11-22T18:57:59.673485+00:00",
-  "total_worksheets": 3,
+  "generated_at_utc": "2026-12-08T21:36:21.059464+00:00",
+  "total_worksheets": 12,
   "zero_external_urls": true,
   "worksheets": [
     {
@@ -51,6 +51,186 @@
           "prompt_en": "Why does 85 C cause spoilage inside thick fruit slices?",
           "prompt_hi": "85 डिग्री सेल्सियस पर फलों के मोटे टुकड़े अंदर से खराब क्यों हो जाते हैं?",
           "answer": "Case hardening seals moisture inside."
+        }
+      ]
+    },
+    {
+      "worksheet_id": "REM-WS-G01-COUNT-04",
+      "chapter_id": "NCERT-G01-MATH-COUNT",
+      "target_concept_node": "G1_MATH_N2_ONE_TO_ONE_COUNT",
+      "misconception_addressed": "Skipping or double-counting objects when counting unsorted groups up to 20.",
+      "bilingual_explanation_en": "Touch and move each object one by one while saying one number name per object (one-to-one correspondence); the last number spoken tells the total.",
+      "bilingual_explanation_hi": "गिनते समय प्रत्येक वस्तु को एक-एक करके छूकर अलग रखें और हर वस्तु के लिए एक संख्या बोलें; अंत में बोली गई संख्या कुल मात्रा बताती है।",
+      "guided_practice_items": [
+        {
+          "prompt_en": "Count 8 pebbles by moving each pebble to a bowl one at a time. Which number tells the total?",
+          "prompt_hi": "8 कंकड़ों को एक-एक करके कटोरी में रखते हुए गिनें। कुल संख्या कौन-सा अंक बताता है?",
+          "answer": "8 (the last number spoken)"
+        },
+        {
+          "prompt_en": "If you count 12 seeds left-to-right and then right-to-left, does the total change?",
+          "prompt_hi": "यदि आप 12 बीजों को बाएँ से दाएँ और फिर दाएँ से बाएँ गिनें, तो क्या कुल संख्या बदलती है?",
+          "answer": "No, the total remains 12."
+        }
+      ]
+    },
+    {
+      "worksheet_id": "REM-WS-G01-VARNAMALA-05",
+      "chapter_id": "NCERT-G01-HIN-VARNAMALA",
+      "target_concept_node": "G1_HIN_N3_SWAR_VYANJAN_MATRA",
+      "misconception_addressed": "Confusing similar-sounding aspirated/unaspirated consonants (क vs ख, च vs छ) and omitting matra vowel signs.",
+      "bilingual_explanation_en": "Listen for the breath puff in aspirated sounds (ख, घ, छ) and always attach the vowel matra (ा, ि, ी) to change the consonant sound.",
+      "bilingual_explanation_hi": "महाप्राण ध्वनियों (ख, घ, छ) में हवा के झोंके को पहचानें और व्यंजन के साथ सही मात्रा (ा, ि, ी) जोड़कर शब्द पढ़ें।",
+      "guided_practice_items": [
+        {
+          "prompt_en": "Match the picture 'आम' (mango) with its starting swar: अ or आ?",
+          "prompt_hi": "'आम' शब्द की शुरुआती स्वर ध्वनि चुनें: अ या आ?",
+          "answer": "आ (आम)"
+        },
+        {
+          "prompt_en": "Add आ की मात्रा (ा) to क and म to form a word.",
+          "prompt_hi": "क और म में आ की मात्रा (ा) लगाकर शब्द बनाएँ: क + ा + म = ?",
+          "answer": "काम"
+        }
+      ]
+    },
+    {
+      "worksheet_id": "REM-WS-G03-WATER-06",
+      "chapter_id": "NCERT-G03-EVS-WATER",
+      "target_concept_node": "G3_EVS_N3_WATER_CYCLE_CONSERVATION",
+      "misconception_addressed": "Believing tap water is unlimited and not recognizing evaporation/condensation as part of one continuous water cycle.",
+      "bilingual_explanation_en": "Earth reuses the same water through evaporation, cloud condensation, and rain. Saving water at home and harvesting rainwater keeps local groundwater from drying up.",
+      "bilingual_explanation_hi": "पृथ्वी पर यही पानी वाष्पीकरण, बादल बनने और वर्षा के रूप में बार-बार घूमता है। घर में पानी बचाने और वर्षा जल संचयन से भूजल स्तर बना रहता है।",
+      "guided_practice_items": [
+        {
+          "prompt_en": "Where does water from wet clothes go when dried in sunlight?",
+          "prompt_hi": "धूप में सूखते गीले कपड़ों का पानी कहाँ जाता है?",
+          "answer": "It evaporates as water vapor into the air."
+        },
+        {
+          "prompt_en": "Name two ways to save water at school or home.",
+          "prompt_hi": "स्कूल या घर में पानी बचाने के दो तरीके लिखें।",
+          "answer": "Turn off leaking taps and reuse washing water for plants."
+        }
+      ]
+    },
+    {
+      "worksheet_id": "REM-WS-G04-MULT-07",
+      "chapter_id": "NCERT-G04-MATH-MULTIPLICATION",
+      "target_concept_node": "G4_MATH_N4_EQUAL_GROUPS_AREA_MODEL",
+      "misconception_addressed": "Forgetting to shift the tens partial product by one place (multiplying 24 x 13 as 24 x 3 + 24 x 1 instead of 24 x 3 + 24 x 10).",
+      "bilingual_explanation_en": "Multiplication is repeated addition of equal groups. When multiplying by a 2-digit number, split it into tens and ones (13 = 10 + 3) so the tens row includes a zero placeholder.",
+      "bilingual_explanation_hi": "गुणा बराबर समूहों का बार-बार जोड़ है। दो अंकों की संख्या से गुणा करते समय उसे दहाई और इकाई (13 = 10 + 3) में बाँटें और दहाई की पंक्ति में शून्य (0) अवश्य लगाएँ।",
+      "guided_practice_items": [
+        {
+          "prompt_en": "Use split-and-add (24 x 10) + (24 x 3) to compute 24 x 13.",
+          "prompt_hi": "भागों में बाँटकर (24 x 10) + (24 x 3) से 24 x 13 का मान निकालें।",
+          "answer": "240 + 72 = 312"
+        },
+        {
+          "prompt_en": "If 6 boxes each hold 8 pencils, write the multiplication fact and total.",
+          "prompt_hi": "यदि 6 डिब्बों में प्रत्येक में 8 पेंसिल हैं, तो गुणा वाक्य और कुल पेंसिल लिखें।",
+          "answer": "6 x 8 = 48 pencils"
+        }
+      ]
+    },
+    {
+      "worksheet_id": "REM-WS-G05-PLANTS-08",
+      "chapter_id": "NCERT-G05-EVS-PLANTS",
+      "target_concept_node": "G5_EVS_N2_SEED_GERMINATION_DISPERSAL",
+      "misconception_addressed": "Thinking seeds need soil and sunlight immediately to sprout, rather than water, warmth, and air.",
+      "bilingual_explanation_en": "A seed carries stored food in its cotyledons and needs water, air, and suitable warmth to germinate first; sunlight and soil nutrients become essential once green leaves open.",
+      "bilingual_explanation_hi": "बीज के अंदर पहले से भोजन संचित होता है; अंकुरण के लिए पानी, हवा और उचित गर्मी चाहिए। हरी पत्तियाँ निकलने के बाद धूप और मिट्टी के पोषक तत्व आवश्यक होते हैं।",
+      "guided_practice_items": [
+        {
+          "prompt_en": "Why do soaked chana seeds sprout on a damp cloth without soil?",
+          "prompt_hi": "भिगोए हुए चने के बीज बिना मिट्टी के गीले कपड़े पर क्यों अंकुरित हो जाते हैं?",
+          "answer": "Water, air, and warmth activate the seed's stored food."
+        },
+        {
+          "prompt_en": "Match dispersal agents: dandelion (wind), coconut (water), burrs (animals).",
+          "prompt_hi": "बीज प्रकीर्णन के माध्यम मिलाएँ: डंडेलियन (हवा), नारियल (पानी), काँटेदार बीज (जानवर)।",
+          "answer": "Wind, Water, Animals"
+        }
+      ]
+    },
+    {
+      "worksheet_id": "REM-WS-G11-KINEMATICS-09",
+      "chapter_id": "NCERT-G11-PHY-KINEMATICS",
+      "target_concept_node": "G11_PHY_N3_V_T_GRAPH_AREA_SLOPE",
+      "misconception_addressed": "Confusing velocity with acceleration at the peak of projectile motion (assuming acceleration is zero when v_y = 0) or reading slope instead of area for displacement.",
+      "bilingual_explanation_en": "On a velocity-time graph, slope gives acceleration while area under the curve gives displacement. At the highest point of a projectile, vertical velocity v_y = 0, but downward acceleration g = 9.8 m/s^2 remains constant.",
+      "bilingual_explanation_hi": "वेग-समय (v-t) ग्राफ की ढलान त्वरण देती है जबकि ग्राफ के नीचे का क्षेत्रफल विस्थापन देता है। प्रक्षेप्य के उच्चतम बिंदु पर ऊर्ध्वाधर वेग v_y = 0 होता है, परंतु गुरुत्वीय त्वरण g = 9.8 m/s^2 बना रहता है।",
+      "guided_practice_items": [
+        {
+          "prompt_en": "A car accelerates uniformly from 0 to 20 m/s in 4 s. Find displacement from the v-t triangle area.",
+          "prompt_hi": "एक कार 4 s में 0 से 20 m/s तक एकसमान त्वरित होती है। v-t त्रिभुज के क्षेत्रफल से विस्थापन ज्ञात करें।",
+          "answer": "0.5 x 4 x 20 = 40 m"
+        },
+        {
+          "prompt_en": "At the top of a ball's vertical throw, what are v_y and acceleration?",
+          "prompt_hi": "ऊपर फेंकी गई गेंद के उच्चतम बिंदु पर v_y और त्वरण क्या होते हैं?",
+          "answer": "v_y = 0 m/s, acceleration = 9.8 m/s^2 downward"
+        }
+      ]
+    },
+    {
+      "worksheet_id": "REM-WS-G11-TRIG-10",
+      "chapter_id": "NCERT-G11-MATH-TRIGONOMETRY",
+      "target_concept_node": "G11_MATH_N4_RADIAN_UNIT_CIRCLE",
+      "misconception_addressed": "Applying degree mode formulas in radian problems and misassigning ASTC quadrant signs for sin(pi + x) or cos(pi - x).",
+      "bilingual_explanation_en": "Convert degrees to radians via pi rad = 180 deg, and check the unit-circle quadrant (All-Sin-Tan-Cos) before simplifying allied angles like pi +/- theta.",
+      "bilingual_explanation_hi": "डिग्री को रेडियन में बदलने के लिए pi rad = 180 deg का उपयोग करें और pi +/- theta जैसे कोणों को सरल करने से पहले इकाई वृत्त के चतुर्थांश (ASTC नियम) का चिह्न जाँचें।",
+      "guided_practice_items": [
+        {
+          "prompt_en": "Convert 135 degrees to radians and find sin(135 deg).",
+          "prompt_hi": "135 डिग्री को रेडियन में बदलें और sin(135 deg) का मान निकालें।",
+          "answer": "3*pi/4 rad; sin(135 deg) = 1/sqrt(2)"
+        },
+        {
+          "prompt_en": "In Quadrant III, which of sin x, cos x, tan x is positive?",
+          "prompt_hi": "तीसरे चतुर्थांश (Quadrant III) में sin x, cos x, tan x में से कौन धनात्मक होता है?",
+          "answer": "tan x is positive; sin x and cos x are negative."
+        }
+      ]
+    },
+    {
+      "worksheet_id": "REM-WS-G12-CALCULUS-11",
+      "chapter_id": "NCERT-G12-MATH-CALCULUS",
+      "target_concept_node": "G12_MATH_N5_CHAIN_RULE_DEFINITE_INT",
+      "misconception_addressed": "Omitting the inner derivative in the Chain Rule (e.g., d/dx sin(3x) = cos(3x)) and forgetting limits subtraction F(b) - F(a) in definite integrals.",
+      "bilingual_explanation_en": "For composite functions f(g(x)), multiply the outer derivative f'(g(x)) by the inner derivative g'(x). For definite integrals, evaluate F(b) - F(a) after substituting limits.",
+      "bilingual_explanation_hi": "संयुक्त फलन f(g(x)) के अवकलन में बाहरी अवकलज f'(g(x)) को आंतरिक अवकलज g'(x) से गुणा करना न भूलें। निश्चित समाकलन में सीमाएँ रखकर F(b) - F(a) निकालें।",
+      "guided_practice_items": [
+        {
+          "prompt_en": "Differentiate y = sin(3x^2) with respect to x.",
+          "prompt_hi": "x के सापेक्ष y = sin(3x^2) का अवकलन (derivative) ज्ञात करें।",
+          "answer": "6x * cos(3x^2)"
+        },
+        {
+          "prompt_en": "Evaluate integral from 0 to 2 of (3x^2) dx.",
+          "prompt_hi": "0 से 2 तक (3x^2) dx का निश्चित समाकलन ज्ञात करें।",
+          "answer": "[x^3]_0^2 = 8 - 0 = 8"
+        }
+      ]
+    },
+    {
+      "worksheet_id": "REM-WS-G12-ALGORITHMS-12",
+      "chapter_id": "NCERT-G12-CS-ALGORITHMS",
+      "target_concept_node": "G12_CS_N4_BINARY_SEARCH_COMPLEXITY",
+      "misconception_addressed": "Applying binary search on unsorted arrays or miscounting O(log n) vs O(n^2) time complexity growth.",
+      "bilingual_explanation_en": "Binary search requires a sorted list and halves the search interval each step, giving O(log n) worst-case comparisons—far faster than O(n) linear search or O(n^2) bubble sort.",
+      "bilingual_explanation_hi": "बाइनरी सर्च के लिए सूची का क्रमबद्ध (sorted) होना अनिवार्य है; यह हर चरण में खोज क्षेत्र को आधा कर देता है, जिससे इसकी जटिलता O(log n) होती है।",
+      "guided_practice_items": [
+        {
+          "prompt_en": "At most how many comparisons does binary search need on a sorted array of 1024 items?",
+          "prompt_hi": "1024 तत्वों की क्रमबद्ध सूची में बाइनरी सर्च को अधिकतम कितनी तुलनाएँ करनी होंगी?",
+          "answer": "10 comparisons (log2(1024) = 10, or 11 with equality check)"
+        },
+        {
+          "prompt_en": "Why does binary search fail on [19, 4, 27, 11]?",
+          "prompt_hi": "[19, 4, 27, 11] पर बाइनरी सर्च क्यों विफल हो जाता है?",
+          "answer": "The array is not sorted."
         }
       ]
     }

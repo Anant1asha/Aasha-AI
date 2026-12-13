@@ -2,6 +2,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import * as crypto from 'crypto';
 import { type SignedApproval, verifyApproval, verifyTrustedSignature } from '../aios/trust_authority.ts';
+import { type ResourceLayer } from '../llm-router/laya_classifier.ts';
 
 export interface CapabilityRequest {
   capability_id: string;
@@ -13,6 +14,8 @@ export interface CapabilityRequest {
   outputs?: string[];
   interaction_model?: string;
   offline_required?: boolean;
+  preferred_layer?: ResourceLayer;
+  allow_live_oss_discovery?: boolean;
 }
 
 export type MatchStatus = 'MATCH_FOUND' | 'NO_MATCH' | 'BLOCKED' | 'UNKNOWN';
@@ -25,6 +28,9 @@ export interface MatchResult {
   component_id?: string;
   version?: string;
   foundation_id?: string;
+  resource_layer?: ResourceLayer;
+  discovery_required?: boolean;
+  discovery_policy?: string;
   capability_match?: Record<string, any>;
   provenance?: Record<string, any>;
   license?: Record<string, any>;
@@ -216,9 +222,27 @@ export class ThreeTierMatcher {
     }
 
     // =========================================================================
-    // TIER 2: Foundation adaptation candidate (catalog metadata is not certification)
+    // TIER 2: Foundation adaptation candidate (prioritize Laya preferred_layer)
     // =========================================================================
-    const foundations = registryData.foundations || [];
+    const allowDiscovery =
+      request.allow_live_oss_discovery !== false &&
+      registryData.discovery_policy?.always_discover_before_build !== false;
+    const discoveryPolicyNote = allowDiscovery
+      ? 'always_discover_before_build: search for newer prebuilt OSS before building'
+      : 'registry_only';
+
+    const foundations = [...(registryData.foundations || [])];
+    if (request.preferred_layer && request.preferred_layer !== 'none') {
+      const layerRepos: string[] = (
+        registryData.resource_layers?.[request.preferred_layer]?.repositories || []
+      ).map((r: any) => String(r.repo || '').toLowerCase());
+      foundations.sort((a: any, b: any) => {
+        const aInLayer = layerRepos.some((repo) => String(a.repo || '').toLowerCase().includes(repo)) ? 1 : 0;
+        const bInLayer = layerRepos.some((repo) => String(b.repo || '').toLowerCase().includes(repo)) ? 1 : 0;
+        return bInLayer - aInLayer;
+      });
+    }
+
     for (const f of foundations) {
       // Check license safety
       const licenseStr = (f.license || '').toLowerCase();
@@ -245,6 +269,9 @@ export class ThreeTierMatcher {
           reuse_class: 'ADAPTATION_CANDIDATE',
           runtime_verified: false,
           foundation_id: f.id,
+          resource_layer: request.preferred_layer || f.resource_layer || 'none',
+          discovery_required: allowDiscovery,
+          discovery_policy: discoveryPolicyNote,
           capability_match: {
             mechanics: f.mechanics,
             reuse_strategy: reuseStrategy,
@@ -263,14 +290,97 @@ export class ThreeTierMatcher {
       }
     }
 
+    // Check Laya 4-layer resource_layers directly when foundations had no exact mechanic match
+    if (request.preferred_layer && request.preferred_layer !== 'none') {
+      const layerObj = registryData.resource_layers?.[request.preferred_layer];
+      const layerRepos = layerObj?.repositories || [];
+      if (layerRepos.length > 0) {
+        const primary = layerRepos[0];
+        const licenseStr = String(primary.license || '').toLowerCase();
+        const isCopyleftGpl = licenseStr.includes('gpl');
+        return {
+          tier: 2,
+          status: 'MATCH_FOUND',
+          reuse_class: 'ADAPTATION_CANDIDATE',
+          runtime_verified: false,
+          foundation_id: primary.id,
+          resource_layer: request.preferred_layer,
+          discovery_required: allowDiscovery,
+          discovery_policy: discoveryPolicyNote,
+          capability_match: {
+            mechanics: request.mechanics,
+            layer_modules: primary.modules || [],
+            reuse_strategy: isCopyleftGpl ? 'EXTRACT' : 'ADAPT',
+            cleanroom_enforced: isCopyleftGpl,
+          },
+          provenance: { repo: primary.repo, license: primary.license },
+          license: {
+            spdx_identifier: primary.license,
+            isolation_strategy: primary.isolation || (isCopyleftGpl ? 'CLEANROOM_EXTRACT_ONLY' : 'PERMISSIVE_WRAP'),
+          },
+          reason: `Laya ${request.preferred_layer} prebuilt layer match: '${primary.name}' (${primary.repo}). Discovery policy active: check for newer prebuilt OSS before building.`,
+        };
+      }
+    }
+
     // =========================================================================
-    // TIER 3: Fresh AASHA-Native Synthesis Fallback
+    // TIER 3: Discover New Prebuilt OSS First, then AASHA-Native Synthesis
     // =========================================================================
     return {
       tier: 3,
       status: 'NO_MATCH',
-      reason: `No Tier 1 or Tier 2 match found. Falling back to Tier 3 fresh AASHA-native synthesis. Component will start as CANDIDATE.`,
+      resource_layer: request.preferred_layer || 'none',
+      discovery_required: true,
+      discovery_policy: discoveryPolicyNote,
+      reason: `No Tier 1 or Tier 2 match found. Discovery required: search for new prebuilt OSS in ${request.preferred_layer || 'all layers'} via OpenRouter/9Router before falling back to Tier 3 AASHA-native synthesis.`,
     };
+  }
+
+  /**
+   * Grow-on-build: persists a newly discovered prebuilt OSS foundation into registry.json
+   * so the resource stack expands with every new build rather than staying static.
+   */
+  registerDiscoveredFoundation(entry: {
+    id: string;
+    name: string;
+    repo: string;
+    license: string;
+    subjects: string[];
+    classes: number[];
+    mechanics: string[];
+    resource_layer: ResourceLayer;
+    reuse_strategy?: 'EXTRACT' | 'INSPIRE' | 'ADAPT';
+  }): boolean {
+    if (!fs.existsSync(this.registryPath)) return false;
+    const registryData = JSON.parse(fs.readFileSync(this.registryPath, 'utf8'));
+    registryData.foundations = registryData.foundations || [];
+    const exists = registryData.foundations.some(
+      (f: any) => f.id === entry.id || String(f.repo || '').toLowerCase() === entry.repo.toLowerCase()
+    );
+    if (!exists) {
+      registryData.foundations.push({
+        ...entry,
+        reuse_strategy: entry.reuse_strategy || 'EXTRACT',
+        discovered_at: new Date().toISOString(),
+      });
+    }
+    if (entry.resource_layer !== 'none' && registryData.resource_layers?.[entry.resource_layer]) {
+      const repos = registryData.resource_layers[entry.resource_layer].repositories || [];
+      if (!repos.some((r: any) => String(r.repo || '').toLowerCase() === entry.repo.toLowerCase())) {
+        repos.push({
+          id: entry.id,
+          name: entry.name,
+          repo: entry.repo,
+          license: entry.license,
+          isolation: entry.license.toLowerCase().includes('gpl') ? 'CLEANROOM_EXTRACT_ONLY' : 'PERMISSIVE_WRAP',
+          modules: entry.mechanics,
+        });
+        registryData.resource_layers[entry.resource_layer].repositories = repos;
+      }
+    }
+    registryData.last_updated = new Date().toISOString();
+    fs.writeFileSync(this.registryPath, JSON.stringify(registryData, null, 2), 'utf8');
+    return !exists;
   }
 }
 

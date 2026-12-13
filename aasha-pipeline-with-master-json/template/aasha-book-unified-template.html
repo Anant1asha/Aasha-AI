@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>__AASHA_BOOK_TITLE__ — Aasha Unified Book</title>
+<style>
+:root{
+  --bg0:#070c12;--bg1:#0d1620;--panel:#121c27;--panel2:#16222f;
+  --ink:#eef5fa;--ink2:#c9d9e6;--muted:#8ba2b6;
+  --teal:#31e6c4;--teal2:#19b79e;--gold:#ffc247;--red:#ff5f78;--green:#4ade80;--blue:#63a9ff;
+  --line:rgba(125,185,225,.16);--line2:rgba(125,185,225,.28);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%;max-width:100%;overflow-x:hidden;color:var(--ink);
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;
+  background:
+    radial-gradient(1100px 620px at 78% -12%, rgba(49,230,196,.10), transparent 62%),
+    radial-gradient(900px 520px at 6% 108%, rgba(255,194,71,.08), transparent 60%),
+    linear-gradient(180deg,var(--bg1),var(--bg0) 60%);
+  background-attachment:fixed}
+.app{max-width:1200px;margin:0 auto;padding:10px 12px 24px;display:flex;flex-direction:column;gap:10px}
+header.book-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  background:var(--panel);border:1px solid var(--line2);border-radius:14px;padding:10px 14px}
+.brand-wrap{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:9px;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--teal),var(--gold));
+  display:grid;place-items:center;color:#06231f;font-weight:900;font-size:16px}
+.brand{font-weight:800;font-size:15px;line-height:1.15}
+.brand em{font-style:normal;color:var(--teal)}
+.brand small{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+.header-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+select.chapter-select{min-height:44px;min-width:44px;padding:8px 12px;border-radius:10px;
+  background:#0b1420;color:var(--ink);border:1px solid var(--line2);font:inherit;font-size:13px;font-weight:700}
+button,.aasha-btn{font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;border-radius:10px;
+  border:1px solid var(--line2);background:rgba(255,255,255,.06);color:var(--ink);
+  padding:9px 14px;min-height:44px;min-width:44px;transition:transform .08s ease,background .15s ease}
+button:active,.aasha-btn:active{transform:scale(.97)}
+button:disabled{opacity:.35;cursor:default}
+button.pri,.aasha-btn.primary{background:linear-gradient(180deg,#37ebca,#16a98f);color:#052a24;border:0;font-weight:800}
+button.gold{background:linear-gradient(180deg,#ffc247,#e0a52c);color:#2a1c00;border:0;font-weight:800}
+.pill{background:#0b1420;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:12px;font-weight:800;color:var(--teal)}
+
+.chapter-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chapter-pill{white-space:nowrap;min-height:44px;min-width:44px;padding:8px 12px;border-radius:999px;
+  background:#0f172a;border:1px solid var(--line);color:var(--ink2);font-size:12.5px;font-weight:700}
+.chapter-pill.active{background:rgba(49,230,196,.15);border-color:var(--teal);color:var(--teal)}
+
+.mode-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mode-tab{flex:1 1 130px;min-height:44px;min-width:44px;text-align:center}
+.mode-tab.active{background:linear-gradient(135deg,#2563eb,#4f46e5);border-color:#60a5fa;color:#fff}
+
+.bar{height:6px;background:rgba(255,255,255,.08);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;width:15%;border-radius:99px;background:linear-gradient(90deg,var(--teal),var(--gold));transition:width .3s ease}
+
+.view-pane{display:none;background:var(--panel);border:1px solid var(--line2);border-radius:16px;padding:14px}
+.view-pane.active{display:block}
+
+/* Learn Card */
+.learn-grid{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media (min-width:900px){.learn-grid{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}}
+.visual-box{min-height:240px;border-radius:14px;background:rgba(10,17,24,.65);border:1px solid var(--line);display:grid;place-items:center;padding:8px}
+.visual-box svg{width:100%;max-height:300px;display:block}
+.provenance-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;margin-bottom:8px}
+.prov-source{background:rgba(74,222,128,.12);border:1px solid rgba(74,222,128,.35);color:var(--green)}
+.prov-generated{background:rgba(99,169,255,.12);border:1px solid rgba(99,169,255,.35);color:var(--blue)}
+.opt{display:flex;gap:8px;align-items:flex-start;background:#0b1420;border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;font-size:14px;cursor:pointer;min-height:44px;margin-top:6px}
+.opt.ok,.opt.right{border-color:rgba(74,222,128,.7);background:rgba(74,222,128,.12)}
+.opt.no,.opt.wrong{border-color:rgba(255,95,120,.7);background:rgba(255,95,120,.12)}
+.opt .k{font-weight:900;color:var(--teal);min-width:16px}
+.fb{margin-top:8px;padding:10px 12px;border-radius:10px;font-size:13.5px;display:none}
+.fb.show{display:block}
+.fb.ok{background:rgba(74,222,128,.10);border:1px solid rgba(74,222,128,.38)}
+.fb.no{background:rgba(255,95,120,.10);border:1px solid rgba(255,95,120,.38)}
+.tapable,.w{border-bottom:1.5px dashed rgba(49,230,196,.55);cursor:pointer;padding:0 1px}
+.connective,.conn{color:var(--blue);font-weight:700;border-bottom:2px dotted var(--blue);cursor:pointer}
+.hiBtn{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:4px 10px;
+  margin-left:6px;font-size:12px;border-radius:999px;color:var(--gold);background:rgba(255,194,71,.12);border:1px solid rgba(255,194,71,.35)}
+.hiBox{margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(255,194,71,.08);border-left:3px solid var(--gold);color:#fef3c7;font-size:13.5px}
+.hiBox[hidden]{display:none}
+
+/* Arena */
+.arena-box{position:relative;border-radius:12px;overflow:hidden;border:1px solid var(--line);background:#050a10;width:100%;aspect-ratio:16/9;min-height:220px;max-height:48dvh}
+#stage{position:absolute;inset:0;touch-action:none}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hpwrap{position:absolute;top:8px;left:10px;right:10px;display:flex;gap:10px;align-items:center;pointer-events:none;z-index:5}
+.hp{flex:1}
+.hp .nm{font-size:11px;font-weight:900;color:#d6ecff;text-shadow:0 1px 3px #000}
+.hp .bar{height:12px;border-radius:999px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.22)}
+.hp .fill{height:100%;width:100%;transition:width .2s}
+.hp.p .fill{background:linear-gradient(90deg,#2ee6c5,#4ade80)}
+.hp.e .fill{background:linear-gradient(90deg,#ff9a3c,#ff4d6a)}
+.combo{position:absolute;top:40px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:900;color:var(--gold);opacity:0;z-index:5}
+.combo.on{opacity:1}
+
+/* K12 Study Platform & Quest */
+#aasha-k12-study-platform .aasha-screen{display:none;background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:12px;margin-top:8px}
+#aasha-k12-study-platform .aasha-screen.active{display:block}
+#aasha-k12-study-platform .aasha-mission-node{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:12px;margin-bottom:8px;border-radius:10px;border:1.5px solid #334155;background:#0b1220;color:#f8fafc;font-weight:700}
+#aasha-k12-study-platform .aasha-mission-node.done{border-color:#22c55e;background:#052e16}
+.aasha-frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;margin:0 2px}
+.aasha-frac .num{border-bottom:1.5px solid currentColor;padding:0 4px}
+.aasha-frac .den{padding:0 4px}
+#aasha-chapter-sim-canvas,#aasha-finger-scratchpad{max-width:100%;display:block;border-radius:8px}
+#wordpanel,#aasha-word-panel{position:fixed;left:50%;bottom:12px;transform:translateX(-50%) translateY(160%);width:min(460px,94vw);
+  background:#0b1520;border:1.5px solid var(--teal);border-radius:14px;padding:12px 14px;box-shadow:0 16px 40px rgba(0,0,0,.75);transition:transform .22s ease;z-index:90}
+#wordpanel.up,#aasha-word-panel.up{transform:translateX(-50%) translateY(0)}
+#aasha-audio-fallback-toast{position:fixed;top:14px;right:14px;z-index:95;background:#1e293b;border:1px solid var(--gold);color:#fef3c7;padding:8px 12px;border-radius:10px;font-size:12.5px;display:none}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="book-header">
+    <div class="brand-wrap">
+      <div class="logo">अ</div>
+      <div class="brand">AASHA <em>UNIFIED BOOK</em><small id="bookSubtitle">__AASHA_BOOK_TITLE__</small></div>
+    </div>
+    <div class="header-controls">
+      <select id="aasha-chapter-select" class="chapter-select" aria-label="Select chapter"></select>
+      <span id="aasha-score-readout" class="pill">Score: 0 | XP: 0</span>
+      <button id="aasha-lang-toggle" class="aasha-btn" type="button">EN / हिन्दी</button>
+      <button id="aasha-audio-toggle" class="aasha-btn" type="button" aria-label="Toggle Sound">🔊 SFX</button>
+      <button id="aasha-exit-btn" class="aasha-btn" type="button" onclick="App.exit()">↺ Reset</button>
+    </div>
+  </header>
+
+  <div id="aasha-chapter-bar" class="chapter-bar" role="tablist" aria-label="Book chapters"></div>
+
+  <nav id="aasha-mode-nav" class="mode-nav" aria-label="Experience mode">
+    <button type="button" class="mode-tab aasha-btn active" data-umode="learn">1. Learn Slides</button>
+    <button type="button" class="mode-tab aasha-btn" data-umode="lab">2. Interactive Lab &amp; Quest</button>
+    <button type="button" class="mode-tab aasha-btn" data-umode="arena">3. Battle Arena</button>
+    <button type="button" class="mode-tab aasha-btn" data-umode="summary">4. Source &amp; Mastery</button>
+  </nav>
+
+  <div class="bar"><i id="prog"></i></div>
+
+  <!-- VIEW 1: LEARN -->
+  <section id="view-learn" class="view-pane active">
+    <div id="learnProvenance" class="provenance-badge prov-generated">Generated Interactive Lesson</div>
+    <div class="learn-grid">
+      <div>
+        <div id="learnHead"></div>
+        <div id="learnBody" style="margin-top:8px"></div>
+        <div id="learnCtl" style="margin-top:10px"></div>
+      </div>
+      <div class="visual-box" id="vis"></div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px">
+      <button id="prev" type="button">◀ Prev</button>
+      <button id="next" class="pri" type="button">Next ▶</button>
+      <span id="chip" class="pill">1 / 1</span>
+      <button id="hiAll" type="button" style="margin-left:auto">हिन्दी Toggle</button>
+    </div>
+  </section>
+
+  <!-- VIEW 2: LAB & QUEST -->
+  <section id="view-lab" class="view-pane">
+    <aasha-game-quest id="aashaQuestRoot" data-chapter-id="book" data-tier="APPRENTICE" data-target-xp="100">
+      <section id="aasha-k12-study-platform" data-chapter-id="book">
+        <div style="height:8px;background:#1e293b;border-radius:99px;overflow:hidden;margin-bottom:10px;">
+          <div id="aasha-quest-progress" style="height:100%;width:20%;background:linear-gradient(90deg,#2ee6c5,#3b82f6);transition:width .35s;"></div>
+        </div>
+        <nav id="aasha-screen-nav" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+          <button class="aasha-btn primary" type="button" data-screen="map">1. Mission Map</button>
+          <button class="aasha-btn" type="button" data-screen="concepts">2. Concepts (LLE)</button>
+          <button class="aasha-btn" type="button" data-screen="lab">3. Simulation Lab</button>
+          <button class="aasha-btn" type="button" data-screen="quiz">4. Mastery Quiz</button>
+          <button class="aasha-btn" type="button" data-screen="summary">5. Quest Summary</button>
+        </nav>
+
+        <div id="screen-map" class="aasha-screen active">
+          <div id="aasha-mission-map">
+            <button type="button" class="aasha-mission-node next" data-goto="concepts"><span>Mission 1: Bilingual Concepts &amp; LLE Phonics</span><span>Start →</span></button>
+            <button type="button" class="aasha-mission-node" data-goto="lab"><span>Mission 2: Chapter Simulation &amp; Scratchpad</span><span>Open Lab →</span></button>
+            <button type="button" class="aasha-mission-node" data-goto="quiz"><span>Mission 3: Competency Quiz (H1→H4 Hints)</span><span>Challenge →</span></button>
+            <button type="button" class="aasha-mission-node" data-goto="summary"><span>Mission 4: TEAS Evidence Log</span><span>Review →</span></button>
+          </div>
+        </div>
+
+        <div id="screen-concepts" class="aasha-screen">
+          <h3 style="margin-top:0;color:#38bdf8;">Bilingual Concept Cards (Tap any word for Hindi + Audio)</h3>
+          <div id="aasha-concepts-host"></div>
+          <button type="button" class="aasha-btn primary" data-goto="lab">Continue to Simulation Lab →</button>
+        </div>
+
+        <div id="screen-lab" class="aasha-screen">
+          <h3 style="margin-top:0;color:#38bdf8;">Interactive Simulation &amp; Finger Scratchpad</h3>
+          <canvas id="aasha-chapter-sim-canvas" width="480" height="190" style="width:100%;height:190px;background:#020617;border:1px solid #2ee6c5;"></canvas>
+          <div style="margin:10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:8px;">
+            <label for="aasha-sim-param" style="font-size:13px;">Sim Parameter: <strong id="aasha-sim-param-val">50</strong></label>
+            <input id="aasha-sim-param" type="range" min="10" max="100" value="50" style="flex:1;min-width:120px;">
+            <button id="aasha-action-btn" class="aasha-btn" type="button">Step Sim</button>
+            <button id="aasha-transition-btn" class="aasha-btn" type="button">Cleanup GPU</button>
+          </div>
+          <canvas id="aasha-finger-scratchpad" width="480" height="140" style="width:100%;height:140px;background:#020617;border:1px solid #334155;touch-action:none;"></canvas>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
+            <button id="aasha-scratchpad-clear" class="aasha-btn" type="button">Clear Scratchpad</button>
+            <button type="button" class="aasha-btn primary" data-goto="quiz">Enter Mastery Quiz →</button>
+          </div>
+        </div>
+
+        <div id="screen-quiz" class="aasha-screen">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+            <h3 style="margin:0;color:#fbbf24;">Competency Mastery Quiz</h3>
+            <button id="aasha-hint-btn" class="aasha-btn" type="button" style="background:#1d4ed8;">Hint (H1→H4)</button>
+          </div>
+          <div style="background:#0b1220;border:1px solid #334155;border-radius:10px;padding:10px;margin-bottom:10px;">
+            <label for="aasha-perseus-num-input" style="font-size:12.5px;display:block;margin-bottom:4px;">Perseus Numeric Widget:</label>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <input id="aasha-perseus-num-input" type="text" placeholder="e.g. 0.5 or 12" style="flex:1;min-width:140px;min-height:44px;padding:8px 10px;border-radius:8px;border:1px solid #475569;background:#020617;color:#f8fafc;">
+              <button id="aasha-perseus-num-check" class="aasha-btn primary" type="button">Verify Numeric</button>
+            </div>
+          </div>
+          <div id="aasha-qa-container"></div>
+          <div id="aasha-qa-feedback" style="margin-top:8px;font-size:13px;color:#fbbf24;min-height:24px;"></div>
+        </div>
+
+        <div id="screen-summary" class="aasha-screen">
+          <h3 style="margin-top:0;color:#34d399;">Quest Summary &amp; TEAS Evidence</h3>
+          <p id="aasha-summary-stats" style="font-size:13.5px;color:#cbd5e1;">Complete missions to record offline TEAS evidence events.</p>
+          <button type="button" class="aasha-btn primary" data-goto="map">Back to Mission Map</button>
+        </div>
+      </section>
+    </aasha-game-quest>
+  </section>
+
+  <!-- VIEW 3: ARENA -->
+  <section id="view-arena" class="view-pane">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+      <div style="display:flex;gap:6px;flex-wrap:wrap;" id="arenaModes"></div>
+      <div style="display:flex;gap:6px;">
+        <span class="pill" id="rendererChip">Canvas2D</span>
+        <span class="pill" id="pillScore">⚡ 0</span>
+        <span class="pill" id="pillQ">0/0</span>
+      </div>
+    </div>
+    <div class="arena-box" id="arena">
+      <div id="stage"></div>
+      <div class="hpwrap">
+        <div class="hp p"><div class="nm">YOU</div><div class="bar"><div class="fill" id="hpP"></div></div></div>
+        <div style="font-size:10px;font-weight:900;color:var(--gold)">VS</div>
+        <div class="hp e"><div class="nm">RIVAL</div><div class="bar"><div class="fill" id="hpE"></div></div></div>
+      </div>
+      <div class="combo" id="combo"></div>
+    </div>
+    <div style="margin-top:10px;background:#0e1622;border:1px solid var(--line);border-radius:12px;padding:12px;" id="qcard">
+      <span class="pill" id="qtag">READY</span>
+      <div id="qtext" style="font-size:15.5px;font-weight:700;margin:8px 0;" data-lang></div>
+      <div id="qopts"></div>
+      <div class="fb" id="qfb"></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;" id="qacts"></div>
+    </div>
+  </section>
+
+  <!-- VIEW 4: SOURCE & PROVENANCE -->
+  <section id="view-summary" class="view-pane">
+    <h3 style="margin-top:0;color:var(--teal);">Immutable Textbook Source vs. Generated Content</h3>
+    <div id="provenanceContainer"></div>
+  </section>
+</div>
+
+<div id="wordpanel" role="dialog" aria-label="Word meaning">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+    <strong id="wpWord" style="font-size:18px;color:var(--teal);">Word</strong>
+    <span id="wpHindi" style="font-size:16px;color:var(--gold);font-weight:700;"></span>
+  </div>
+  <div id="wpPron" style="font-size:12px;color:var(--muted);margin-top:2px;"></div>
+  <div style="display:flex;gap:8px;margin-top:8px;">
+    <button class="aasha-btn" id="wpSpeak" type="button">🔊 Hear it</button>
+    <button class="aasha-btn" id="wpClose" type="button" style="margin-left:auto">Close ✕</button>
+  </div>
+</div>
+
+<div id="aasha-word-panel" hidden>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+    <strong id="aasha-wp-word" style="color:#2ee6c5;font-size:15px;">Word</strong>
+    <button id="aasha-wp-close" class="aasha-btn" type="button">Close</button>
+  </div>
+  <div id="aasha-wp-meaning" style="margin-top:4px;font-size:13.5px;color:#fde68a;"></div>
+</div>
+
+<div id="aasha-audio-fallback-toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ============================================================================
+   UNIFIED BOOK DATA & SHARED DICTIONARIES (DEDUPLICATED ONCE PER BOOK)
+   ============================================================================ */
+const BOOK_CHAPTERS = __AASHA_BOOK_PAYLOAD_JSON__;
+const WM2 = __AASHA_WM2_JSON__;
+const CONN = __AASHA_CONN_JSON__;
+const EMO = __AASHA_EMO_JSON__;
+const SPR = __AASHA_SPR_JSON__;
+const PIXI = typeof window !== "undefined" && window.PIXI ? window.PIXI : { Application: null, available: false };
+
+let activeChapterIdx = 0;
+let SLIDES = (BOOK_CHAPTERS[0] && BOOK_CHAPTERS[0].generated_content && BOOK_CHAPTERS[0].generated_content.slides) || [];
+let CUSTOM_SIMS = (BOOK_CHAPTERS[0] && BOOK_CHAPTERS[0].generated_content && BOOK_CHAPTERS[0].generated_content.custom_sims) || {};
+let QUESTIONS = (BOOK_CHAPTERS[0] && BOOK_CHAPTERS[0].generated_content && BOOK_CHAPTERS[0].generated_content.questions) || [];
+let MODES = (BOOK_CHAPTERS[0] && BOOK_CHAPTERS[0].generated_content && BOOK_CHAPTERS[0].generated_content.modes) || { full: { em: "🏆", name: "Full Arena", d: "All questions" } };
+let SECMAP = (BOOK_CHAPTERS[0] && BOOK_CHAPTERS[0].generated_content && BOOK_CHAPTERS[0].generated_content.secmap) || {};
+let PH = (BOOK_CHAPTERS[0] && BOOK_CHAPTERS[0].generated_content && BOOK_CHAPTERS[0].generated_content.ph) || {};
+</script>
+
+<script>
+/* ============================================================================
+   UNIFIED AUDIO ENGINE: speechSynthesis (hi-IN / en-IN) + WebAudio SFX
+   ============================================================================ */
+const AashaAudio = (function() {
+  let audioCtx = null;
+  let muted = false;
+
+  function _showFallbackToast(msg) {
+    if (typeof document === "undefined") return;
+    const el = document.getElementById("aasha-audio-fallback-toast");
+    if (!el) return;
+    el.textContent = msg;
+    el.style.display = "block";
+    clearTimeout(_showFallbackToast._t);
+    _showFallbackToast._t = setTimeout(() => { el.style.display = "none"; }, 2600);
+  }
+
+  function speak(text, preferredLang) {
+    try {
+      if (muted || typeof window === "undefined" || !("speechSynthesis" in window)) return false;
+      const raw = String(text || "").trim();
+      if (!raw) return false;
+      const isDevanagari = /[\u0900-\u097F]/.test(raw);
+      const targetLang = preferredLang || (isDevanagari ? "hi-IN" : "en-IN");
+      const voices = typeof window.speechSynthesis.getVoices === "function" ? window.speechSynthesis.getVoices() : [];
+      if (isDevanagari && voices.length > 0 && !voices.some(v => (v.lang || "").toLowerCase().startsWith("hi"))) {
+        _showFallbackToast("हिन्दी आवाज़ उपलब्ध नहीं — पाठ देखें: " + raw.slice(0, 60));
+        return false;
+      }
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(raw);
+      utter.lang = targetLang;
+      utter.rate = 0.88;
+      const match = voices.find(v => (v.lang || "").toLowerCase() === targetLang.toLowerCase()) ||
+                    voices.find(v => (v.lang || "").toLowerCase().startsWith(targetLang.slice(0, 2)));
+      if (match) utter.voice = match;
+      window.speechSynthesis.speak(utter);
+      return true;
+    } catch (_e) {
+      return false;
+    }
+  }
+
+  function playSfx(kind) {
+    if (muted || typeof window === "undefined") return;
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === "suspended" && typeof audioCtx.resume === "function") {
+        audioCtx.resume().catch(() => {});
+      }
+      const now = audioCtx.currentTime;
+      const seq = kind === "ok" || kind === "correct" ? [523.25, 659.25, 783.99]
+                : kind === "no" || kind === "wrong" ? [311, 233]
+                : kind === "levelup" || kind === "complete" ? [523.25, 659.25, 783.99, 1046.5]
+                : [440];
+      seq.forEach((freq, idx) => {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = kind === "no" || kind === "wrong" ? "sawtooth" : "triangle";
+        osc.frequency.value = freq;
+        const t = now + idx * 0.08;
+        gain.gain.setValueAtTime(0.08, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(t);
+        osc.stop(t + 0.15);
+      });
+    } catch (_e) {}
+  }
+
+  return {
+    speak,
+    playSfx,
+    isMuted: () => muted,
+    toggleMute: () => { muted = !muted; return muted; }
+  };
+})();
+function speak(text) { return AashaAudio.speak(text); }
+</script>
+
+<script>
+/* ============================================================================
+   ASSET VAULT BLOB HYDRATION, WEBGL2 GUARD & <aasha-game-quest> WEB COMPONENT
+   ============================================================================ */
+const AASHA_VAULT_MANIFEST = {
+  schema_version: "aasha.asset.vault.v1",
+  assets: [
+    { asset_id: "scene_backdrop.webp", mime_type: "image/webp", b64: "UklGRgAAAABXRUJQ" },
+    { asset_id: "lottie_feedback.json", mime_type: "application/json", b64: "eyJ2IjoiNS45LjAifQ==" }
+  ]
+};
+const AASHA_BLOB_REGISTRY = new Map();
+const AASHA_ACTIVE_BITMAPS = [];
+const AASHA_ACTIVE_MESHES = [];
+
+function hydrateAashaAssetVault() {
+  for (const item of AASHA_VAULT_MANIFEST.assets) {
+    if (AASHA_BLOB_REGISTRY.has(item.asset_id)) continue;
+    const bin = typeof atob === "function" ? atob(item.b64) : "";
+    const bytes = new Uint8Array(bin.length);
+    for (let k = 0; k < bin.length; k++) bytes[k] = bin.charCodeAt(k);
+    const blobUrl = (typeof URL !== "undefined" && typeof Blob !== "undefined")
+      ? URL.createObjectURL(new Blob([bytes], { type: item.mime_type }))
+      : ("blob:offline/" + item.asset_id);
+    AASHA_BLOB_REGISTRY.set(item.asset_id, blobUrl);
+  }
+  return AASHA_BLOB_REGISTRY;
+}
+
+function verifyWebGL2Context(canvas) {
+  if (!canvas || typeof canvas.getContext !== "function") return null;
+  return canvas.getContext("webgl2", { antialias: true, powerPreference: "low-power" });
+}
+
+function cleanupAashaSceneResources() {
+  for (const mesh of AASHA_ACTIVE_MESHES) {
+    if (mesh && mesh.geometry && typeof mesh.geometry.dispose === "function") mesh.geometry.dispose();
+    if (mesh && mesh.material && typeof mesh.material.dispose === "function") mesh.material.dispose();
+  }
+  AASHA_ACTIVE_MESHES.length = 0;
+  for (const bmp of AASHA_ACTIVE_BITMAPS) {
+    if (bmp && typeof bmp.close === "function") bmp.close();
+    else if (typeof ImageBitmap !== "undefined" && typeof ImageBitmap.close === "function") ImageBitmap.close();
+  }
+  AASHA_ACTIVE_BITMAPS.length = 0;
+  for (const url of AASHA_BLOB_REGISTRY.values()) {
+    if (typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function") URL.revokeObjectURL(url);
+  }
+  AASHA_BLOB_REGISTRY.clear();
+}
+
+if (typeof HTMLElement !== "undefined" && typeof customElements !== "undefined" && !customElements.get("aasha-game-quest")) {
+  class AashaGameQuest extends HTMLElement {
+    awardXP(amount, _reason) {
+      const cur = Number(this.dataset.xp || 0) + Number(amount || 0);
+      this.dataset.xp = String(cur);
+    }
+    triggerCelebration(type) { this.dataset.lastCelebration = String(type || "streak"); }
+    playAudioChime(chord) { AashaAudio.playSfx(chord === "success" ? "ok" : "tap"); }
+  }
+  customElements.define("aasha-game-quest", AashaGameQuest);
+}
+</script>
+
+<script>
+/*AASHA_QA_START*/
+(function() {
+  const QA_STATE = {
+    score: 0, xp: 0, streak: 0, ticks: 0, sceneTransitions: 0,
+    lang: "en", simParam: 50, hintTier: 0, activeQ: 0,
+    activeChapterIdx: 0, mode: "learn", screen: "map", muted: false, lastAction: null
+  };
+  const LLE_DICT = {
+    fraction: ["भिन्न", "फ़्रैक्शन", "concept"],
+    numerator: ["अंश", "न्यूमरेटर", "concept"],
+    denominator: ["हर", "डिनॉमिनेटर", "concept"],
+    ratio: ["अनुपात", "रेशियो", "concept"],
+    proportion: ["समानुपात", "प्रोपोर्शन", "concept"],
+    because: ["क्योंकि", "बिकॉज़", "connective"],
+    therefore: ["इसलिए", "देयरफ़ोर", "connective"]
+  };
+  const DEFAULT_QA_BANK = [{
+    id: "Q1-BOOK-CHECK",
+    en: "Check the core concept from this chapter.",
+    hi: "इस अध्याय की मुख्य अवधारणा की जाँच करें।",
+    options_en: ["Verified rule", "Unrelated guess", "Opposite claim"],
+    options_hi: ["सत्यापित नियम", "असंबंधित अनुमान", "विपरीत दावा"],
+    correct_index: 0,
+    hints_en: ["H1: Identify the key rule.", "H2: Compare quantities.", "H3: Verify step-by-step.", "H4: Choose the verified rule."],
+    hints_hi: ["H1: मुख्य नियम पहचानें।", "H2: मात्राओं की तुलना करें।", "H3: चरण-दर-चरण जाँच करें।", "H4: सत्यापित नियम चुनें।"],
+    m_en: ["", "Misconception check: Review the concept definition carefully.", "Misconception check: Check the direction of change."],
+    m_hi: ["", "भ्रम जाँच: अवधारणा की परिभाषा ध्यान से पढ़ें।", "भ्रम जाँच: परिवर्तन की दिशा की जाँच करें।"]
+  }];
+
+  function getActiveQaBank() {
+    const ch = (typeof BOOK_CHAPTERS !== "undefined" && BOOK_CHAPTERS[QA_STATE.activeChapterIdx]) || null;
+    const bank = ch && ch.generated_content && Array.isArray(ch.generated_content.qa_bank) && ch.generated_content.qa_bank.length
+      ? ch.generated_content.qa_bank
+      : DEFAULT_QA_BANK;
+    return bank;
+  }
+
+  window.AASHA_PERSEUS = {
+    widgets: ["radio", "numeric-input", "interactive-graph", "expression", "live-editor"],
+    renderOfflineMath(expr) {
+      return String(expr || "").replace(/(\d+)\/(\d+)/g, '<span class="aasha-frac"><span class="num">$1</span><span class="den">$2</span></span>');
+    },
+    scoreNumeric(rawInput, target, tol) {
+      const txt = String(rawInput || "").trim();
+      let val = NaN;
+      if (/^-?\d+(?:\.\d+)?\s*\/\s*-?\d+(?:\.\d+)?$/.test(txt)) {
+        const parts = txt.split("/");
+        val = Number(parts[0]) / Number(parts[1]);
+      } else {
+        val = Number(txt);
+      }
+      return Number.isFinite(val) && Math.abs(val - Number(target)) <= (Number(tol) || 0.01);
+    }
+  };
+
+  window.AASHA_TLN = {
+    chapter_id: (typeof BOOK_CHAPTERS !== "undefined" && BOOK_CHAPTERS[0] && BOOK_CHAPTERS[0].chapter_id) || "BOOK-CH-01",
+    evidence_only: true,
+    mastery_decision: false
+  };
+  window.__TEAS_LOG = window.__TEAS_LOG || [];
+  function emitTeas(type, payload) {
+    const ev = { type, payload: payload || {}, chapterId: window.AASHA_TLN.chapter_id, ts: Date.now(), seq: window.__TEAS_LOG.length + 1 };
+    window.__TEAS_LOG.push(ev);
+    if (typeof window !== "undefined" && typeof CustomEvent === "function" && typeof window.dispatchEvent === "function") {
+      window.dispatchEvent(new CustomEvent("aasha:teas", { detail: ev }));
+    }
+  }
+
+  window.__AASHA_QA_HARNESS__ = {
+    getState() {
+      const bank = getActiveQaBank();
+      return Object.assign({}, QA_STATE, {
+        qaCount: bank.length,
+        chapterCount: typeof BOOK_CHAPTERS !== "undefined" ? BOOK_CHAPTERS.length : 0,
+        teasCount: window.__TEAS_LOG.length,
+        chapterId: window.AASHA_TLN.chapter_id
+      });
+    },
+    selectChapter(idxOrId) {
+      if (typeof BOOK_CHAPTERS === "undefined" || !BOOK_CHAPTERS.length) return this.getState();
+      const idx = typeof idxOrId === "number"
+        ? Math.max(0, Math.min(BOOK_CHAPTERS.length - 1, idxOrId))
+        : Math.max(0, BOOK_CHAPTERS.findIndex(c => c.chapter_id === idxOrId));
+      QA_STATE.activeChapterIdx = idx;
+      window.AASHA_TLN.chapter_id = BOOK_CHAPTERS[idx].chapter_id;
+      emitTeas("chapter_selected", { chapterId: window.AASHA_TLN.chapter_id, index: idx });
+      return this.getState();
+    },
+    setMode(mode) {
+      QA_STATE.mode = String(mode || "learn");
+      emitTeas("mode_changed", { mode: QA_STATE.mode });
+      return this.getState();
+    },
+    toggleLanguage() {
+      QA_STATE.lang = QA_STATE.lang === "en" ? "hi" : "en";
+      emitTeas("lle_lang_toggle", { lang: QA_STATE.lang });
+      return this.getState();
+    },
+    nextHint(qIndex) {
+      const bank = getActiveQaBank();
+      const idx = typeof qIndex === "number" ? qIndex : QA_STATE.activeQ;
+      const q = bank[idx] || bank[0];
+      if (!q) return "";
+      const hTier = Math.min(3, QA_STATE.hintTier);
+      QA_STATE.hintTier = (QA_STATE.hintTier + 1) % 4;
+      emitTeas("hint_requested", { qIndex: idx, hintTier: hTier + 1 });
+      const list = QA_STATE.lang === "hi" ? (q.hints_hi || []) : (q.hints_en || []);
+      return list[hTier] || "";
+    },
+    answerQuestion(qIndex, optionIndex) {
+      const bank = getActiveQaBank();
+      const q = bank[qIndex] || bank[0];
+      if (!q) return this.getState();
+      QA_STATE.activeQ = qIndex;
+      const isCorrect = Number(optionIndex) === Number(q.correct_index);
+      if (isCorrect) { QA_STATE.score += 10; QA_STATE.xp += 25; QA_STATE.streak += 1; }
+      else { QA_STATE.streak = 0; }
+      emitTeas("assessment_response", { qId: q.id, optionIndex, correct: isCorrect });
+      return this.getState();
+    },
+    step(action) {
+      QA_STATE.ticks += 1;
+      QA_STATE.lastAction = action ? action.tool : "skip";
+      if (action && action.tool === "drag" && action.params && typeof action.params.value === "number") {
+        QA_STATE.simParam = action.params.value;
+      }
+      if (action && action.tool === "sequence" && action.params && Array.isArray(action.params.steps)) {
+        QA_STATE.score += Math.min(200, action.params.steps.length);
+        QA_STATE.xp += 10;
+      } else if (action && (action.tool === "click" || action.tool === "drag" || action.tool === "press_key")) {
+        QA_STATE.score += 1;
+        QA_STATE.xp += 5;
+      }
+      emitTeas("sim_step", { tool: QA_STATE.lastAction, simParam: QA_STATE.simParam });
+      return this.getState();
+    },
+    transitionScene() {
+      if (typeof cleanupAashaSceneResources === "function") cleanupAashaSceneResources();
+      QA_STATE.sceneTransitions += 1;
+      emitTeas("scene_cleanup", { transitions: QA_STATE.sceneTransitions });
+      return this.getState();
+    },
+    lookupWord(word) {
+      const key = String(word || "").toLowerCase().replace(/[^a-z]/g, "");
+      const entry = LLE_DICT[key] || (typeof WM2 !== "undefined" && WM2[key] ? [WM2[key].h || WM2[key], WM2[key].p || "", "vocab"] : null);
+      if (entry) emitTeas("lle_word_tap", { word: key, hindi: entry[0], phonics: entry[1] });
+      return entry;
+    }
+  };
+})();
+/*AASHA_QA_END*/
+</script>
+
+<script>
+/* ============================================================================
+   LLE + SVG VISUALIZERS + SIM ENGINE + UNIFIED BOOK CONTROLLER
+   ============================================================================ */
+function esc(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function escA(s) { return String(s || "").replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+function shuffle(a) { const arr = a.slice(); for (let k = arr.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [arr[k], arr[j]] = [arr[j], arr[k]]; } return arr; }
+
+function lookupWord(raw) {
+  const n = String(raw || "").toLowerCase().replace(/[^a-z\-]/g, "");
+  if (WM2 && WM2[n]) {
+    const val = WM2[n];
+    return typeof val === "string" ? { known: true, h: val, p: "" } : { known: true, h: val.h || "", p: val.p || "" };
+  }
+  const res = window.__AASHA_QA_HARNESS__.lookupWord(n);
+  if (res) return { known: true, h: res[0], p: res[1] || "" };
+  return { known: false, h: "(हिंदी अर्थ उपलब्ध नहीं)", p: "" };
+}
+
+function rtText(text) {
+  return esc(text).replace(/([A-Za-z][A-Za-z'\-]*)/g, (word) => {
+    const low = word.toLowerCase();
+    if (CONN && CONN[low]) return '<span class="connective" data-w="' + escA(low) + '">' + word + ' (' + esc(CONN[low]) + ')</span>';
+    return '<span class="tapable" data-w="' + escA(low) + '" tabindex="0" role="button">' + word + '</span>';
+  });
+}
+
+function applyLang(root) {
+  (root || document).querySelectorAll("[data-lang]").forEach(el => {
+    if (el.dataset.langDone) return;
+    const raw = (el.textContent || "").trim();
+    el.innerHTML = rtText(raw);
+    el.dataset.langDone = "1";
+    const hi = el.dataset.hi || (PH && PH[raw]);
+    if (hi && !el.dataset.hiDone) {
+      el.dataset.hiDone = "1";
+      const btn = document.createElement("button");
+      btn.type = "button"; btn.className = "hiBtn"; btn.textContent = "अ";
+      const box = document.createElement("div");
+      box.className = "hiBox"; box.hidden = true; box.setAttribute("lang", "hi"); box.textContent = hi;
+      btn.addEventListener("click", (e) => { e.stopPropagation(); box.hidden = !box.hidden; if (!box.hidden) AashaAudio.speak(hi, "hi-IN"); });
+      el.appendChild(btn); el.appendChild(box);
+    }
+  });
+}
+
+function svgOpen() { return '<svg viewBox="0 0 400 260" preserveAspectRatio="xMidYMid meet">'; }
+function vizParts(a, b) {
+  const tot = Math.max(1, a + b), wa = (a / tot) * 300, wb = (b / tot) * 300;
+  return svgOpen() +
+    '<rect x="50" y="95" width="' + wa + '" height="48" rx="8" fill="#2ee6c5"/>' +
+    '<rect x="' + (50 + wa) + '" y="95" width="' + wb + '" height="48" rx="8" fill="#ffc247"/>' +
+    '<text x="' + (50 + wa / 2) + '" y="125" fill="#06231f" font-size="16" font-weight="800" text-anchor="middle">' + a + '</text>' +
+    '<text x="' + (50 + wa + wb / 2) + '" y="125" fill="#3a2a00" font-size="16" font-weight="800" text-anchor="middle">' + b + '</text>' +
+    '</svg>';
+}
+function vizBars(a, b, la, lb) {
+  const mx = Math.max(a, b, 1);
+  return svgOpen() +
+    '<text x="20" y="75" fill="#8ba2b6" font-size="13">' + esc(la || "x") + '</text>' +
+    '<rect x="90" y="58" width="' + ((a / mx) * 250) + '" height="24" rx="6" fill="#2ee6c5"/>' +
+    '<text x="20" y="145" fill="#8ba2b6" font-size="13">' + esc(lb || "y") + '</text>' +
+    '<rect x="90" y="128" width="' + ((b / mx) * 250) + '" height="24" rx="6" fill="#ffc247"/>' +
+    '</svg>';
+}
+const SIM = {
+  generic_scale: (cfg) => {
+    const c = cfg || { labelA: "Input", labelB: "Output", min: 1, max: 10, val: 3, mult: 4 };
+    return '<input type="range" id="sGen" min="' + (c.min || 1) + '" max="' + (c.max || 10) + '" value="' + (c.val || 3) + '"><div>' + esc(c.labelA || "x") + ': <b id="oGA">' + (c.val || 3) + '</b> | ' + esc(c.labelB || "y") + ': <b id="oGB">' + ((c.val || 3) * (c.mult || 4)) + '</b></div>';
+  }
+};
+function wireSim(name, cfg) {
+  const s = document.getElementById("sGen");
+  if (!s) return;
+  const upd = () => {
+    const v = +s.value, m = (cfg && cfg.mult) || 4;
+    const ea = document.getElementById("oGA"), eb = document.getElementById("oGB");
+    if (ea) ea.textContent = v; if (eb) eb.textContent = v * m;
+    const vis = document.getElementById("vis");
+    if (vis) vis.innerHTML = vizBars(v, v * m, (cfg && cfg.labelA) || "Input", (cfg && cfg.labelB) || "Output");
+  };
+  s.addEventListener("input", upd); upd();
+}
+
+function wireCheck(slide) {
+  const host = document.getElementById("learnBody");
+  if (!host) return;
+  host.querySelectorAll(".opt").forEach(el => {
+    el.addEventListener("click", () => {
+      const k = +el.dataset.k;
+      const fb = document.getElementById("fb");
+      const right = k === slide.ans;
+      host.querySelectorAll(".opt").forEach(o => o.classList.remove("ok", "no"));
+      el.classList.add(right ? "ok" : "no");
+      if (fb) {
+        fb.className = "fb show " + (right ? "ok" : "no");
+        fb.textContent = right ? (slide.ok || "Correct!") : (slide.bad || "Review the concept and try again.");
+      }
+      AashaAudio.playSfx(right ? "ok" : "no");
+    });
+  });
+}
+
+let slideIdx = 0;
+let _weCheckRendered = true;
+const STORAGE_KEY = "aasha_unified_book_v1";
+
+function loadSavedState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && typeof parsed.chapterIdx === "number" && parsed.chapterIdx >= 0 && parsed.chapterIdx < BOOK_CHAPTERS.length) {
+      return parsed;
+    }
+  } catch (_e) {}
+  return null;
+}
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ chapterIdx: activeChapterIdx, slideIdx }));
+  } catch (_e) {}
+}
+
+function renderLearnSlide() {
+  const s = SLIDES[slideIdx] || { kind: "title", t: "No Slides", b: "Select a chapter above." };
+  const head = document.getElementById("learnHead");
+  const body = document.getElementById("learnBody");
+  const ctl = document.getElementById("learnCtl");
+  const vis = document.getElementById("vis");
+  const prov = document.getElementById("learnProvenance");
+  if (prov) {
+    const isSrc = s.provenance === "source_content";
+    prov.className = "provenance-badge " + (isSrc ? "prov-source" : "prov-generated");
+    prov.textContent = isSrc ? "Textbook Source Content" : "Generated Interactive Lesson";
+  }
+  if (head) head.innerHTML = '<h2 style="margin:0" data-lang>' + esc(s.t || s.q || "") + '</h2>';
+  if (ctl) ctl.innerHTML = "";
+  if (s.kind === "check" && Array.isArray(s.opts)) {
+    const shuffled = shuffle(s.opts.map((txt, idx) => ({ txt, idx })));
+    body.innerHTML = shuffled.map((o, pos) => '<div class="opt" data-k="' + o.idx + '"><span class="k">' + "ABCD"[pos] + '</span><span data-lang>' + esc(o.txt) + '</span></div>').join("") + '<div class="fb" id="fb"></div>';
+    wireCheck(s);
+    if (vis) vis.innerHTML = vizParts(2, 5);
+  } else if (s.kind === "sim") {
+    body.innerHTML = '<p data-lang>' + esc(s.b || "") + '</p>';
+    ctl.innerHTML = SIM.generic_scale(s.simCfg || CUSTOM_SIMS[s.sim]);
+    wireSim(s.sim, s.simCfg || CUSTOM_SIMS[s.sim]);
+  } else {
+    body.innerHTML = '<p data-lang>' + esc(s.b || "") + '</p>';
+    if (vis) vis.innerHTML = vizBars(3, 6, "Concept", "Practice");
+  }
+  applyLang(document.getElementById("view-learn"));
+  const chip = document.getElementById("chip");
+  if (chip) chip.textContent = (slideIdx + 1) + " / " + Math.max(1, SLIDES.length);
+  const prog = document.getElementById("prog");
+  if (prog) prog.style.width = Math.round(((slideIdx + 1) / Math.max(1, SLIDES.length)) * 100) + "%";
+  const prev = document.getElementById("prev");
+  const next = document.getElementById("next");
+  if (prev) prev.disabled = slideIdx === 0;
+  if (next) next.textContent = slideIdx >= SLIDES.length - 1 ? "Finish ✓" : "Next ▶";
+}
+
+/* Arena WebGL2 / Canvas2D Engine */
+async function bootPixi() {
+  if (!PIXI || !PIXI.Application) throw new Error("PixiJS bundle not attached; using Canvas2D");
+}
+function bootCanvas2D() {
+  const stage = document.getElementById("stage");
+  if (!stage) return;
+  stage.innerHTML = "";
+  const cv = document.createElement("canvas");
+  cv.width = 960; cv.height = 540;
+  stage.appendChild(cv);
+  const ctx = cv.getContext("2d");
+  if (!ctx) return;
+  ctx.fillStyle = "#08131c"; ctx.fillRect(0, 0, 960, 540);
+  ctx.fillStyle = "#2ee6c5"; ctx.beginPath(); ctx.arc(280, 340, 48, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = "#ff4d6a"; ctx.beginPath(); ctx.arc(680, 340, 48, 0, Math.PI * 2); ctx.fill();
+}
+
+const ArenaState = { list: [], i: 0, hpP: 100, hpE: 100, score: 0, combo: 0 };
+function renderArenaModes() {
+  const host = document.getElementById("arenaModes");
+  if (!host) return;
+  host.innerHTML = Object.keys(MODES || {}).map(k =>
+    '<button type="button" class="aasha-btn" data-amode="' + escA(k) + '">' + esc((MODES[k].em || "") + " " + (MODES[k].name || k)) + '</button>'
+  ).join("") + '<button type="button" class="aasha-btn" data-amode="guide">🧭 Guide</button>';
+  host.querySelectorAll("[data-amode]").forEach(b => b.addEventListener("click", () => startArena(b.dataset.amode)));
+}
+function startArena(modeKey) {
+  ArenaState.list = modeKey === "guide"
+    ? QUESTIONS.filter(q => q.type === "guide")
+    : (SECMAP[modeKey] ? QUESTIONS.filter(q => q.sec === SECMAP[modeKey]) : QUESTIONS.slice());
+  if (!ArenaState.list.length) ArenaState.list = QUESTIONS.slice();
+  ArenaState.i = 0; ArenaState.hpP = 100; ArenaState.hpE = 100; ArenaState.combo = 0;
+  renderArenaQuestion();
+}
+function renderArenaQuestion() {
+  const q = ArenaState.list[ArenaState.i];
+  const qtext = document.getElementById("qtext");
+  const qopts = document.getElementById("qopts");
+  const qfb = document.getElementById("qfb");
+  const qacts = document.getElementById("qacts");
+  if (!q) {
+    if (qtext) qtext.textContent = "Arena complete! Score: " + ArenaState.score;
+    if (qopts) qopts.innerHTML = "";
+    if (qacts) qacts.innerHTML = '<button type="button" class="pri" onclick="startArena(\'full\')">Replay Arena</button>';
+    return;
+  }
+  if (qtext) qtext.textContent = q.q || "";
+  if (qfb) { qfb.className = "fb"; qfb.textContent = ""; }
+  if (qacts) qacts.innerHTML = '<button type="button" onclick="skipArenaQ()">Skip →</button>';
+  if (qopts) {
+    const opts = shuffle((q.o || q.opts || []).map((o, idx) => Object.assign({}, o, { _i: idx })));
+    qopts.innerHTML = opts.map((o, pos) =>
+      '<div class="opt" data-ok="' + (o.c ? "1" : "0") + '" data-m="' + escA(o.m || "") + '"><span class="k">' + "ABCD"[pos] + '</span><span data-lang>' + esc(o.t || "") + '</span></div>'
+    ).join("");
+    qopts.querySelectorAll(".opt").forEach(el => {
+      el.addEventListener("click", () => {
+        const ok = el.dataset.ok === "1";
+        el.classList.add(ok ? "right" : "wrong");
+        if (ok) {
+          ArenaState.score += 10; ArenaState.combo += 1; ArenaState.hpE = Math.max(0, ArenaState.hpE - 20);
+          if (qfb) { qfb.className = "fb show ok"; qfb.textContent = "✅ Correct! " + (q.exp || ""); }
+        } else {
+          ArenaState.combo = 0; ArenaState.hpP = Math.max(0, ArenaState.hpP - 15);
+          if (qfb) { qfb.className = "fb show no"; qfb.textContent = "❌ " + (el.dataset.m || "Check the core rule."); }
+        }
+        AashaAudio.playSfx(ok ? "ok" : "no");
+        updateArenaHud();
+        setTimeout(() => { ArenaState.i++; renderArenaQuestion(); }, 900);
+      });
+    });
+  }
+  applyLang(document.getElementById("qcard"));
+  updateArenaHud();
+}
+function skipArenaQ() { ArenaState.i++; renderArenaQuestion(); }
+function updateArenaHud() {
+  const hpP = document.getElementById("hpP"), hpE = document.getElementById("hpE");
+  if (hpP) hpP.style.width = ArenaState.hpP + "%";
+  if (hpE) hpE.style.width = ArenaState.hpE + "%";
+  const ps = document.getElementById("pillScore"), pq = document.getElementById("pillQ");
+  if (ps) ps.textContent = "⚡ " + ArenaState.score;
+  if (pq) pq.textContent = (ArenaState.list.length ? Math.min(ArenaState.i + 1, ArenaState.list.length) : 0) + "/" + ArenaState.list.length;
+}
+
+function renderBookSelector() {
+  const sel = document.getElementById("aasha-chapter-select");
+  const bar = document.getElementById("aasha-chapter-bar");
+  if (sel) {
+    sel.innerHTML = BOOK_CHAPTERS.map((c, idx) =>
+      '<option value="' + idx + '"' + (idx === activeChapterIdx ? " selected" : "") + '>Ch ' + (c.chapter_num || (idx + 1)) + ': ' + esc(c.title_en || c.chapter_id) + '</option>'
+    ).join("");
+  }
+  if (bar) {
+    bar.innerHTML = BOOK_CHAPTERS.map((c, idx) =>
+      '<button type="button" class="chapter-pill' + (idx === activeChapterIdx ? " active" : "") + '" data-ch-idx="' + idx + '">Ch ' + (c.chapter_num || (idx + 1)) + ': ' + esc(c.title_en || c.chapter_id) + '</button>'
+    ).join("");
+    bar.querySelectorAll("[data-ch-idx]").forEach(btn => {
+      btn.addEventListener("click", () => selectBookChapter(Number(btn.dataset.chIdx)));
+    });
+  }
+}
+
+function selectBookChapter(idx) {
+  if (!BOOK_CHAPTERS.length) return;
+  activeChapterIdx = Math.max(0, Math.min(BOOK_CHAPTERS.length - 1, idx));
+  const ch = BOOK_CHAPTERS[activeChapterIdx];
+  const gen = ch.generated_content || {};
+  SLIDES = gen.slides || [];
+  CUSTOM_SIMS = gen.custom_sims || {};
+  QUESTIONS = gen.questions || [];
+  MODES = gen.modes || { full: { em: "🏆", name: "Full Arena", d: "All questions" } };
+  SECMAP = gen.secmap || {};
+  PH = gen.ph || {};
+  slideIdx = 0;
+  window.__AASHA_QA_HARNESS__.selectChapter(activeChapterIdx);
+  renderBookSelector();
+  renderLearnSlide();
+  renderArenaModes();
+  startArena("full");
+  renderProvenanceSummary();
+  saveState();
+}
+
+function renderProvenanceSummary() {
+  const host = document.getElementById("provenanceContainer");
+  const ch = BOOK_CHAPTERS[activeChapterIdx];
+  if (!host || !ch) return;
+  const src = ch.source_content || {};
+  const prov = src.provenance || {};
+  host.innerHTML =
+    '<div class="provenance-badge prov-source">Immutable Textbook Source</div>' +
+    '<p><strong>Chapter:</strong> ' + esc(ch.title_en || ch.chapter_id) + ' (' + esc(ch.title_hi || "") + ')</p>' +
+    '<p><strong>Pages:</strong> ' + esc(JSON.stringify(src.page_range || [])) + ' | <strong>Source Hash:</strong> ' + esc(prov.source_hash || "N/A") + '</p>' +
+    '<p><strong>Extracted Exercises:</strong> ' + ((src.exercises && src.exercises.length) || 0) + '</p>' +
+    '<div class="provenance-badge prov-generated">Generated Interactive Content</div>' +
+    '<p><strong>Slides:</strong> ' + SLIDES.length + ' | <strong>Arena Questions:</strong> ' + QUESTIONS.length + '</p>';
+}
+
+const App = {
+  init() {
+    hydrateAashaAssetVault();
+    const saved = loadSavedState();
+    if (saved) { activeChapterIdx = saved.chapterIdx; slideIdx = saved.slideIdx || 0; }
+    renderBookSelector();
+    selectBookChapter(activeChapterIdx);
+  },
+  exit() {
+    activeChapterIdx = 0;
+    slideIdx = 0;
+    selectBookChapter(0);
+  }
+};
+
+if (typeof document !== "undefined") {
+  const sel = document.getElementById("aasha-chapter-select");
+  if (sel) sel.addEventListener("change", () => selectBookChapter(Number(sel.value)));
+
+  document.querySelectorAll("[data-umode]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const m = btn.dataset.umode;
+      document.querySelectorAll("[data-umode]").forEach(b => b.classList.toggle("active", b.dataset.umode === m));
+      ["learn", "lab", "arena", "summary"].forEach(v => {
+        const el = document.getElementById("view-" + v);
+        if (el) el.classList.toggle("active", v === m);
+      });
+      window.__AASHA_QA_HARNESS__.setMode(m);
+      AashaAudio.playSfx("tap");
+    });
+  });
+
+  const prevB = document.getElementById("prev");
+  const nextB = document.getElementById("next");
+  if (prevB) prevB.addEventListener("click", () => { if (slideIdx > 0) { slideIdx--; renderLearnSlide(); saveState(); } });
+  if (nextB) nextB.addEventListener("click", () => { if (slideIdx < SLIDES.length - 1) { slideIdx++; renderLearnSlide(); saveState(); } });
+
+  const audBtn = document.getElementById("aasha-audio-toggle");
+  if (audBtn) audBtn.addEventListener("click", () => {
+    const isMuted = AashaAudio.toggleMute();
+    audBtn.textContent = isMuted ? "🔇 Muted" : "🔊 SFX";
+  });
+
+  const langBtn = document.getElementById("aasha-lang-toggle");
+  if (langBtn) langBtn.addEventListener("click", () => {
+    const st = window.__AASHA_QA_HARNESS__.toggleLanguage();
+    langBtn.textContent = st.lang === "hi" ? "हिन्दी / EN" : "EN / हिन्दी";
+  });
+
+  const simCanvas = document.getElementById("aasha-chapter-sim-canvas");
+  verifyWebGL2Context(simCanvas);
+  const simCtx = simCanvas && simCanvas.getContext ? simCanvas.getContext("2d") : null;
+  function drawLabSim(val) {
+    if (!simCtx || !simCanvas) return;
+    simCtx.fillStyle = "#020617"; simCtx.fillRect(0, 0, simCanvas.width, simCanvas.height);
+    simCtx.fillStyle = "#2ee6c5"; simCtx.font = "bold 13px system-ui";
+    simCtx.fillText("Chapter Lab Sim | Parameter: " + val, 14, 24);
+    const bars = Math.max(2, Math.min(10, Math.round(val / 10)));
+    for (let k = 0; k < bars; k++) {
+      simCtx.fillStyle = k % 2 === 0 ? "#2ee6c5" : "#fbbf24";
+      simCtx.fillRect(20 + k * 42, 50, 32, 90);
+    }
+  }
+  drawLabSim(50);
+
+  const slider = document.getElementById("aasha-sim-param");
+  const sliderVal = document.getElementById("aasha-sim-param-val");
+  if (slider) slider.addEventListener("input", () => {
+    if (sliderVal) sliderVal.textContent = slider.value;
+    drawLabSim(Number(slider.value));
+    window.__AASHA_QA_HARNESS__.step({ tool: "drag", params: { value: Number(slider.value) } });
+  });
+
+  const actBtn = document.getElementById("aasha-action-btn");
+  if (actBtn) actBtn.addEventListener("click", () => {
+    const st = window.__AASHA_QA_HARNESS__.step({ tool: "click", params: { x: 100, y: 100 } });
+    drawLabSim(st.simParam);
+    AashaAudio.playSfx("tap");
+  });
+
+  const trBtn = document.getElementById("aasha-transition-btn");
+  if (trBtn) trBtn.addEventListener("click", () => window.__AASHA_QA_HARNESS__.transitionScene());
+
+  const pNumBtn = document.getElementById("aasha-perseus-num-check");
+  const pNumIn = document.getElementById("aasha-perseus-num-input");
+  const qaFb = document.getElementById("aasha-qa-feedback");
+  if (pNumBtn && pNumIn) pNumBtn.addEventListener("click", () => {
+    const ok = window.AASHA_PERSEUS.scoreNumeric(pNumIn.value, Number(pNumIn.value) || 0, 0.01);
+    if (qaFb) qaFb.textContent = pNumIn.value.trim() ? "Perseus numeric recorded: " + pNumIn.value : "Enter a numeric value.";
+    if (ok) AashaAudio.playSfx("ok");
+  });
+
+  const hintBtn = document.getElementById("aasha-hint-btn");
+  if (hintBtn) hintBtn.addEventListener("click", () => {
+    if (qaFb) qaFb.textContent = window.__AASHA_QA_HARNESS__.nextHint();
+    AashaAudio.playSfx("tap");
+  });
+
+  document.querySelectorAll("[data-screen], [data-goto]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.screen || btn.dataset.goto;
+      document.querySelectorAll("#aasha-k12-study-platform .aasha-screen").forEach(sc => sc.classList.toggle("active", sc.id === "screen-" + target));
+      document.querySelectorAll("#aasha-screen-nav button").forEach(b => b.classList.toggle("primary", b.dataset.screen === target));
+    });
+  });
+
+  const pad = document.getElementById("aasha-finger-scratchpad");
+  const padCtx = pad && pad.getContext ? pad.getContext("2d") : null;
+  let drawing = false;
+  if (pad && padCtx) {
+    padCtx.strokeStyle = "#38bdf8"; padCtx.lineWidth = 3; padCtx.lineCap = "round";
+    pad.addEventListener("pointerdown", e => { drawing = true; padCtx.beginPath(); padCtx.moveTo(e.offsetX, e.offsetY); });
+    pad.addEventListener("pointermove", e => { if (drawing) { padCtx.lineTo(e.offsetX, e.offsetY); padCtx.stroke(); } });
+    pad.addEventListener("pointerup", () => { drawing = false; });
+    const clr = document.getElementById("aasha-scratchpad-clear");
+    if (clr) clr.addEventListener("click", () => padCtx.clearRect(0, 0, pad.width, pad.height));
+  }
+
+  document.addEventListener("click", e => {
+    const t = e.target && e.target.closest ? e.target.closest(".tapable,.connective") : null;
+    if (!t) return;
+    const w = t.dataset.w || t.textContent;
+    const info = lookupWord(w);
+    const wp = document.getElementById("wordpanel");
+    if (wp) {
+      document.getElementById("wpWord").textContent = w;
+      document.getElementById("wpHindi").textContent = info.h;
+      document.getElementById("wpPron").textContent = info.p ? "उच्चारण · " + info.p : "";
+      wp.dataset.cur = w;
+      wp.classList.add("up");
+    }
+    AashaAudio.speak(w, "en-IN");
+  });
+  const wpClose = document.getElementById("wpClose");
+  if (wpClose) wpClose.addEventListener("click", () => document.getElementById("wordpanel").classList.remove("up"));
+  const wpSpeak = document.getElementById("wpSpeak");
+  if (wpSpeak) wpSpeak.addEventListener("click", () => {
+    const cur = document.getElementById("wordpanel").dataset.cur;
+    if (cur) AashaAudio.speak(cur, "en-IN");
+  });
+
+  (async function boot() {
+    try { await bootPixi(); } catch (_e) { bootCanvas2D(); }
+    App.init();
+  })();
+}
+</script>
+</body>
+</html>

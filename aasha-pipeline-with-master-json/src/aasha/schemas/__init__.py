@@ -262,11 +262,33 @@ class StageResult(BaseModel):
 
 class JobInput(BaseModel):
     source_pdf: str
+    source_pdf_sha256: str = ""
+    source_pdf_bytes: int = 0
     subject: str = "math"
     grade: int = 4
     provider: str = "openai"
     model: str = ""
     mode: str = "v5-engine"
+
+
+class QuarantinePacket(BaseModel):
+    """Structured quarantine packet emitted upon bounded repair exhaustion."""
+    quarantined: bool = True
+    role: str
+    stage: str
+    repair_attempts: int
+    exhausted: bool = True
+    violations: list[Any] = Field(default_factory=list)
+    quarantine_timestamp: str = ""
+    action_required: Literal["SUPER_ADMIN_INTERVENTION"] = "SUPER_ADMIN_INTERVENTION"
+    message: str = ""
+
+
+class QuarantineError(Exception):
+    """Raised when an agent or stage exhausts its bounded repair budget."""
+    def __init__(self, message: str, packet: QuarantinePacket | dict[str, Any] | None = None):
+        super().__init__(message)
+        self.packet = packet
 
 
 class Job(BaseModel):
@@ -278,10 +300,13 @@ class Job(BaseModel):
     input: JobInput
     stages: list[StageResult] = Field(default_factory=list)
     cost_usd: float = 0.0
+    costs: dict[str, float] = Field(default_factory=dict)
     qa: dict[str, Any] = Field(default_factory=dict)
     outputs: dict[str, str] = Field(default_factory=dict)
     error_stage: str = ""
     error_message: str = ""
+    quarantined: bool = False
+    quarantine_packet: dict[str, Any] | None = None
 
 
 # Stage names in order
@@ -300,5 +325,110 @@ LEARN_ARENA_STAGE_ORDER = [
     "learn_arena", "qa", "output",
 ]
 
+STAGE_ORDER_V5 = STAGE_ORDER
+STAGE_ORDER_FS = FULL_SYNTHESIS_STAGE_ORDER
+
 # Mapping from stage name to stage index (1-indexed for display)
 STAGE_NUMBERS = {name: i + 1 for i, name in enumerate(STAGE_ORDER)}
+
+
+def generate_supplementary_assessments(
+    assessment_suite: dict[str, list[dict[str, Any]]],
+    subject: str = "math",
+    concepts: list[dict[str, Any]] | None = None,
+) -> dict[str, list[dict[str, Any]]]:
+    """Fill gaps in the assessment suite with supplementary questions."""
+    default_pool = {
+        "warmup": [
+            {"question": "Recall the key fact from the chapter.", "opts": [
+                {"t": "The correct fact", "c": True, "m": ""},
+                {"t": "A related but incorrect fact", "c": False, "m": "Check the chapter again"},
+                {"t": "An unrelated fact", "c": False, "m": "Focus on the topic"},
+            ], "xp": 5},
+            {"question": "Identify the primary concept term.", "opts": [
+                {"t": "The core chapter concept", "c": True, "m": ""},
+                {"t": "A distractor term", "c": False, "m": "Review key definitions"},
+                {"t": "An unrelated term", "c": False, "m": "Stay focused on the chapter"},
+            ], "xp": 5},
+        ],
+        "deep_dive": [
+            {"question": "Apply what you learned to a new situation.", "opts": [
+                {"t": "Correct application", "c": True, "m": ""},
+                {"t": "Incorrect application", "c": False, "m": "Think about the principle"},
+                {"t": "Skip the application", "c": False, "m": "Practice makes perfect"},
+            ], "xp": 10, "hint": "Connect to the core concept"},
+            {"question": "Compare the two methods for solving this problem.", "opts": [
+                {"t": "Both valid approaches reach the same verified result", "c": True, "m": ""},
+                {"t": "Methods always conflict", "c": False, "m": "Re-check each step"},
+                {"t": "No verification is needed", "c": False, "m": "Always verify your work"},
+            ], "xp": 10, "hint": "Test with a small example"},
+        ],
+        "boss": [
+            {"question": "Evaluate and justify your understanding of this topic.", "opts": [
+                {"t": "Well-reasoned evaluation with evidence", "c": True, "m": ""},
+                {"t": "Opinion without evidence", "c": False, "m": "Back up your claims"},
+                {"t": "Copy the textbook definition", "c": False, "m": "Show original thinking"},
+            ], "xp": 20, "hint": "Think critically"},
+            {"question": "Synthesize the chapter rules to solve a multi-step challenge.", "opts": [
+                {"t": "Break the challenge into verified intermediate steps", "c": True, "m": ""},
+                {"t": "Guess the final output directly", "c": False, "m": "Show intermediate reasoning"},
+                {"t": "Ignore boundary conditions", "c": False, "m": "Check edge cases carefully"},
+            ], "xp": 20, "hint": "Check each step against the chapter rule"},
+        ],
+    }
+    result = dict(assessment_suite)
+    for level in ("warmup", "deep_dive", "boss"):
+        current_count = len(result.get(level, []))
+        if current_count >= 2:
+            continue
+        needed = 2 - current_count
+        pool = default_pool.get(level, [])
+        added = 0
+        for template in pool:
+            if added >= needed:
+                break
+            q = dict(template)
+            q["opts"] = [dict(o) for o in template.get("opts", [])]
+            q["supplementary"] = True
+            result.setdefault(level, []).append(q)
+            added += 1
+        if added < needed and concepts:
+            for concept in concepts:
+                if added >= needed:
+                    break
+                cname = concept.get("name", "this topic")
+                q = {
+                    "question": f"Demonstrate your understanding of {cname}.",
+                    "opts": [
+                        {"t": f"Correct understanding of {cname}", "c": True, "m": ""},
+                        {"t": f"Common misconception about {cname}", "c": False, "m": "Review the concept carefully"},
+                        {"t": "Unrelated answer", "c": False, "m": "Stay focused on the topic"},
+                    ],
+                    "xp": {"warmup": 5, "deep_dive": 10, "boss": 20}.get(level, 5),
+                    "supplementary": True,
+                }
+                result.setdefault(level, []).append(q)
+                added += 1
+    return result
+
+
+def enrich_content_map(
+    content_map: dict[str, Any],
+    exercises: list[dict[str, Any]],
+) -> dict[str, Any]:
+    """Merge extracted exercises into content_map to produce pedagogy_map."""
+    pedagogy_map = dict(content_map)
+    pedagogy_map["extracted_exercises"] = exercises
+    type_counts: dict[str, int] = {}
+    difficulty_counts: dict[str, int] = {}
+    for ex in exercises:
+        ex_type = ex.get("type", "unknown")
+        diff = ex.get("difficulty", "recall")
+        type_counts[ex_type] = type_counts.get(ex_type, 0) + 1
+        difficulty_counts[diff] = difficulty_counts.get(diff, 0) + 1
+    pedagogy_map["exercise_stats"] = {
+        "total": len(exercises),
+        "by_type": type_counts,
+        "by_difficulty": difficulty_counts,
+    }
+    return pedagogy_map

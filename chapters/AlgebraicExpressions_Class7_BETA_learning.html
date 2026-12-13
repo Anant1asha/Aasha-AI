@@ -89,8 +89,12 @@
 <dialog id="wordDialog">
   <div class="dlg-word" id="dlgWord"></div>
   <div class="dlg-hindi" id="dlgHindi"></div>
+  <div class="dlg-desc" id="dlgPhonetics" style="color:#38BDF8;font-family:monospace;margin-bottom:4px;"></div>
   <div class="dlg-desc" id="dlgDesc">Hindi / हिन्दी शब्द</div>
-  <button class="dlg-close" onclick="document.getElementById('wordDialog').close()">OK</button>
+  <div style="display:flex;gap:8px;margin-top:8px;">
+    <button class="dlg-close" id="dlgSpeakBtn" type="button" style="background:#0F766E;" onclick="window.aashaSpeakWord && window.aashaSpeakWord()">🔊 Speak / सुनें</button>
+    <button class="dlg-close" type="button" onclick="document.getElementById('wordDialog').close()">OK</button>
+  </div>
 </dialog>
 
 <div class="celebration" id="celebOv">
@@ -101,14 +105,14 @@
 <script>
 (function(){
 // ── Embedded Canonical IR ─────────────────────────────────────────────────
-const IR = {"schema_version":"1.1.0","chapter_metadata":{"chapter_id":"c7_math_algebraic_expressions","title":"Algebraic Expressions","grade":7,"subject":"Mathematics","board":"NCERT","source_pdf_hash":"sha256:946b5a77196011c79a29ba562ef6c41b80d0d829141be1bce1101918aa0fb0c7"},"learning_objectives":[{"id":"obj:mathematics:c7:c7_math_algebraic_expressions:01","description":"Identify terms, factors, and numerical/algebraic coefficients in given expressions.","bloom_level":"understand","success_criteria":["List all terms in an expression","Identify numerical coefficients with correct signs"],"evidence_contracts":["evd:mathematics:c7:c7_math_algebraic_expressions:obj_1"]},{"id":"obj:mathematics:c7:c7_math_algebraic_expressions:02","description":"Distinguish between like and unlike terms and combine like terms correctly.","bloom_level":"apply","success_criteria":["Group like terms with identical algebraic factors","Add and subtract algebraic expressions"],"evidence_contracts":["evd:mathematics:c7:c7_math_algebraic_expressions:obj_2"]},{"id":"obj:mathematics:c7:c7_math_algebraic_expressions:03","description":"Formulate algebraic expressions from real-world contexts and evaluate them for given values.","bloom_level":"analyze","success_criteria":["Translate word statements into expressions","Evaluate expressions by numerical substitution"],"evidence_contracts":["evd:mathematics:c7:c7_math_algebraic_expressions:obj_3"]}],"concept_graph":[{"id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_1","name":"Terms and Coefficients","definition_raw":"An algebraic expression is formed from terms. For example, in \\(4x^2 - 3xy\\), the terms are \\(4x^2\\) and \\(-3xy\\). In the term \\(4x^2\\), 4 is the numerical coefficient and \\(x^2\\) is the variable factor.","definition_math_insulated":"<span class=\"math-var\" data-math=\"true\">An algebraic expression is formed from terms. For example, in \\(4x^2 - 3xy\\), the terms are \\(4x^2\\) and \\(-3xy\\). In the term \\(4x^2\\), 4 is the numerical coefficient and \\(x^2\\) is the variable factor.</span>","prerequisite_ids":[],"child_concept_ids":[]},{"id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_2","name":"Like and Unlike Terms","definition_raw":"Terms having the exact same algebraic factors are called like terms, such as \\(2xy\\) and \\(-5xy\\). Terms with different algebraic factors are unlike terms, such as \\(2xy\\) and \\(2x\\).","definition_math_insulated":"<span class=\"math-var\" data-math=\"true\">Terms having the exact same algebraic factors are called like terms, such as \\(2xy\\) and \\(-5xy\\). Terms with different algebraic factors are unlike terms, such as \\(2xy\\) and \\(2x\\).</span>","prerequisite_ids":[],"child_concept_ids":[]},{"id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_3","name":"Addition and Subtraction of Expressions","definition_raw":"Only like terms can be combined by adding or subtracting their coefficients. For example, \\(7x + 5x = (7+5)x = 12x\\), whereas unlike terms such as \\(7x + 5y\\) cannot be merged.","definition_math_insulated":"<span class=\"math-var\" data-math=\"true\">Only like terms can be combined by adding or subtracting their coefficients. For example, \\(7x + 5x = (7+5)x = 12x\\), whereas unlike terms such as \\(7x + 5y\\) cannot be merged.</span>","prerequisite_ids":[],"child_concept_ids":[]}],"misconceptions":[{"id":"misc:mathematics:c7:c7_math_algebraic_expressions:m_1","concept_id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_2","name":"Add Unlike Terms","description":"Student combines coefficients of different variables, treating unlike terms as like terms (e.g. \\(2x + 3y = 5xy\\) or \\(4x + 3 = 7x\\)).","observable_signals":["signal:misc:mathematics:c7:c7_math_algebraic_expressions:m_1:incorrect_attempt"],"confidence_weight":0.85,"remediation_strategy":"Terms with distinct variable factors cannot be combined into a single term; they remain separate in the sum."},{"id":"misc:mathematics:c7:c7_math_algebraic_expressions:m_2","concept_id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_1","name":"Sign Inversion Error","description":"Student ignores the minus sign preceding a term, misidentifying negative coefficients as positive (e.g. coefficient of \\(-5x\\) reported as 5).","observable_signals":["signal:misc:mathematics:c7:c7_math_algebraic_expressions:m_2:incorrect_attempt"],"confidence_weight":0.85,"remediation_strategy":"The sign immediately preceding a term belongs to its coefficient. For \\(-5x\\), the numerical coefficient is \\(-5\\)."},{"id":"misc:mathematics:c7:c7_math_algebraic_expressions:m_3","concept_id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_2","name":"Exponent Confusion","description":"Student combines terms with the same variable letter but different exponents (e.g. treating \\(x^2\\) and \\(x\\) as like terms).","observable_signals":["signal:misc:mathematics:c7:c7_math_algebraic_expressions:m_3:incorrect_attempt"],"confidence_weight":0.85,"remediation_strategy":"Like terms require identical variables raised to identical powers. \\(x^2\\) and \\(x\\) have different powers and are unlike."}],"content_blocks":[{"id":"cnt:mathematics:c7:c7_math_algebraic_expressions:def_1","type":"concept_def","concept_id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_1","text_english":"An algebraic expression is formed from terms. For example, in \\(4x^2 - 3xy\\), the terms are \\(4x^2\\) and \\(-3xy\\). In the term \\(4x^2\\), 4 is the numerical coefficient and \\(x^2\\) is the variable factor.","text_math_insulated":"<span class=\"math-var\" data-math=\"true\">An algebraic expression is formed from terms. For example, in \\(4x^2 - 3xy\\), the terms are \\(4x^2\\) and \\(-3xy\\). In the term \\(4x^2\\), 4 is the numerical coefficient and \\(x^2\\) is the variable factor.</span>","hindi_translation":{"phonetics":"","word_map":{"algebraic expression":"बीजीय व्यंजक","algebraic":"बीजीय","expression":"व्यंजक","variable":"चर","constant":"अचर","coefficient":"गुणांक","coefficients":"गुणांक","term":"पद","terms":"पद","like terms":"समान पद","unlike terms":"असमान पद","factor":"गुणनखंड","factors":"गुणनखंड","numerical":"संख्यात्मक","addition":"योग","subtraction":"घटाव","perimeter":"परिमाप","rectangle":"आयत","value":"मान","power":"घात","powers":"घात"}},"provenance_source":"pdf:sha256:946b5a77196011c79a29ba562ef6c41b80d0d829141be1bce1101918aa0fb0c7","fidelity_score":1},{"id":"cnt:mathematics:c7:c7_math_algebraic_expressions:def_2","type":"concept_def","concept_id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_2","text_english":"Terms having the exact same algebraic factors are called like terms, such as \\(2xy\\) and \\(-5xy\\). Terms with different algebraic factors are unlike terms, such as \\(2xy\\) and \\(2x\\).","text_math_insulated":"<span class=\"math-var\" data-math=\"true\">Terms having the exact same algebraic factors are called like terms, such as \\(2xy\\) and \\(-5xy\\). Terms with different algebraic factors are unlike terms, such as \\(2xy\\) and \\(2x\\).</span>","hindi_translation":{"phonetics":"","word_map":{"algebraic expression":"बीजीय व्यंजक","algebraic":"बीजीय","expression":"व्यंजक","variable":"चर","constant":"अचर","coefficient":"गुणांक","coefficients":"गुणांक","term":"पद","terms":"पद","like terms":"समान पद","unlike terms":"असमान पद","factor":"गुणनखंड","factors":"गुणनखंड","numerical":"संख्यात्मक","addition":"योग","subtraction":"घटाव","perimeter":"परिमाप","rectangle":"आयत","value":"मान","power":"घात","powers":"घात"}},"provenance_source":"pdf:sha256:946b5a77196011c79a29ba562ef6c41b80d0d829141be1bce1101918aa0fb0c7","fidelity_score":1},{"id":"cnt:mathematics:c7:c7_math_algebraic_expressions:def_3","type":"concept_def","concept_id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_3","text_english":"Only like terms can be combined by adding or subtracting their coefficients. For example, \\(7x + 5x = (7+5)x = 12x\\), whereas unlike terms such as \\(7x + 5y\\) cannot be merged.","text_math_insulated":"<span class=\"math-var\" data-math=\"true\">Only like terms can be combined by adding or subtracting their coefficients. For example, \\(7x + 5x = (7+5)x = 12x\\), whereas unlike terms such as \\(7x + 5y\\) cannot be merged.</span>","hindi_translation":{"phonetics":"","word_map":{"algebraic expression":"बीजीय व्यंजक","algebraic":"बीजीय","expression":"व्यंजक","variable":"चर","constant":"अचर","coefficient":"गुणांक","coefficients":"गुणांक","term":"पद","terms":"पद","like terms":"समान पद","unlike terms":"असमान पद","factor":"गुणनखंड","factors":"गुणनखंड","numerical":"संख्यात्मक","addition":"योग","subtraction":"घटाव","perimeter":"परिमाप","rectangle":"आयत","value":"मान","power":"घात","powers":"घात"}},"provenance_source":"pdf:sha256:946b5a77196011c79a29ba562ef6c41b80d0d829141be1bce1101918aa0fb0c7","fidelity_score":1}],"experience_graph":{"initial_state_id":"state:intro","states":[{"id":"state:intro","name":"Concept Discovery","type":"concept_card","content_ids":["cnt:mathematics:c7:c7_math_algebraic_expressions:def_1","cnt:mathematics:c7:c7_math_algebraic_expressions:def_2","cnt:mathematics:c7:c7_math_algebraic_expressions:def_3"]},{"id":"state:sim","name":"Interactive Manipulative Lab","type":"interactive_sim","content_ids":[]}],"transitions":[{"from_state_id":"state:intro","to_state_id":"state:sim","trigger_event":"NEXT_CARD"}]},"visual_grammar":{"spatial_model":"card_stack","density_tier":"compact_mobile","primary_color_theme":"#4F46E5","touch_target_min_px":44},"assessment_items":[],"capability_requirements":[],"adaptive_policy":{"max_retries":3,"dda_difficulty_step":0.1,"remediation_threshold":0.6,"teas_historical_weight":0.6,"teas_recent_weight":0.4},"learner_agency":{"self_pacing_allowed":true,"can_skip_simulation":false,"hint_request_allowed":true,"max_hints_per_item":4,"preferred_modality":"multimodal"},"motivation_intent":{"narrative_frame":"Discover the world of Algebraic Expressions","xp_reward_warmup":5,"xp_reward_deep_dive":10,"xp_reward_boss":20,"streak_contribution":true,"celebration_intensity":"standard"},"accessibility_envelope":{"min_viewport_width_px":360,"min_viewport_height_px":640,"target_aspect_ratios":["16:9","19.5:9","20:9"],"touch_target_min_px":44,"primary_language":"hi","bilingual_pair":"en","reading_grade_level":7,"screen_reader_compatible":true,"high_contrast_mode_supported":true,"reduced_motion_supported":true,"max_bundle_size_mb":20,"offline_first":true,"cdn_dependencies_allowed":false},"experience_acceptance_contract":{"min_objectives_covered":3,"min_assessment_items":9,"all_misconceptions_linked":true,"zero_external_requests":true,"zero_spoilers_in_distractors":true,"zero_math_lle_collisions":true,"scroll_height_lte_viewport":true,"full_event_trace_verifiable":true,"mastery_threshold_measurable":true},"compilation_manifest":{"compiled_at":"2026-11-13T19:54:03.331Z","compiler_version":"v6-canonical-1.1.0","source_artifacts":["ingest_output.json","analysis_output.json","assessment_output.json","lle_output.json"],"ir_hash":"sha256_1794599643336"}};
-const CAPABILITY_MATCHES = [];
+const IR = {"schema_version":"1.1.0","chapter_metadata":{"chapter_id":"c7_math_algebraic_expressions","title":"Algebraic Expressions","grade":7,"subject":"Mathematics","board":"NCERT","source_pdf_hash":"sha256:946b5a77196011c79a29ba562ef6c41b80d0d829141be1bce1101918aa0fb0c7"},"learning_objectives":[{"id":"obj:mathematics:c7:c7_math_algebraic_expressions:01","description":"Identify terms, factors, and numerical/algebraic coefficients in given expressions.","bloom_level":"understand","success_criteria":["List all terms in an expression","Identify numerical coefficients with correct signs"],"evidence_contracts":["evd:mathematics:c7:c7_math_algebraic_expressions:obj_1"]},{"id":"obj:mathematics:c7:c7_math_algebraic_expressions:02","description":"Distinguish between like and unlike terms and combine like terms correctly.","bloom_level":"apply","success_criteria":["Group like terms with identical algebraic factors","Add and subtract algebraic expressions"],"evidence_contracts":["evd:mathematics:c7:c7_math_algebraic_expressions:obj_2"]},{"id":"obj:mathematics:c7:c7_math_algebraic_expressions:03","description":"Formulate algebraic expressions from real-world contexts and evaluate them for given values.","bloom_level":"analyze","success_criteria":["Translate word statements into expressions","Evaluate expressions by numerical substitution"],"evidence_contracts":["evd:mathematics:c7:c7_math_algebraic_expressions:obj_3"]}],"concept_graph":[{"id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_1","name":"Terms and Coefficients","name_hindi":"पद और गुणांक","definition_raw":"An algebraic expression is formed from terms. For example, in \\(4x^2 - 3xy\\), the terms are \\(4x^2\\) and \\(-3xy\\). In the term \\(4x^2\\), 4 is the numerical coefficient and \\(x^2\\) is the variable factor.","definition_math_insulated":"<span class=\"math-var\" data-math=\"true\">An algebraic expression is formed from terms. For example, in \\(4x^2 - 3xy\\), the terms are \\(4x^2\\) and \\(-3xy\\). In the term \\(4x^2\\), 4 is the numerical coefficient and \\(x^2\\) is the variable factor.</span>","definition_hindi":"बीजीय व्यंजक पदों से बनता है। उदाहरण के लिए, \\(4x^2 - 3xy\\) में पद \\(4x^2\\) और \\(-3xy\\) हैं। पद \\(4x^2\\) में 4 संख्यात्मक गुणांक है और \\(x^2\\) चर गुणनखंड है।","definition_hindi_math_insulated":"<span class=\"math-var\" data-math=\"true\">बीजीय व्यंजक पदों से बनता है। उदाहरण के लिए, \\(4x^2 - 3xy\\) में पद \\(4x^2\\) और \\(-3xy\\) हैं। पद \\(4x^2\\) में 4 संख्यात्मक गुणांक है और \\(x^2\\) चर गुणनखंड है।</span>","prerequisite_ids":[],"child_concept_ids":[]},{"id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_2","name":"Like and Unlike Terms","name_hindi":"समान और असमान पद","definition_raw":"Terms having the exact same algebraic factors are called like terms, such as \\(2xy\\) and \\(-5xy\\). Terms with different algebraic factors are unlike terms, such as \\(2xy\\) and \\(2x\\).","definition_math_insulated":"<span class=\"math-var\" data-math=\"true\">Terms having the exact same algebraic factors are called like terms, such as \\(2xy\\) and \\(-5xy\\). Terms with different algebraic factors are unlike terms, such as \\(2xy\\) and \\(2x\\).</span>","definition_hindi":"जिन पदों के बीजीय गुणनखंड बिल्कुल समान होते हैं उन्हें समान पद कहते हैं, जैसे \\(2xy\\) और \\(-5xy\\)। अलग-अलग बीजीय गुणनखंड वाले पद असमान पद होते हैं, जैसे \\(2xy\\) और \\(2x\\)।","definition_hindi_math_insulated":"<span class=\"math-var\" data-math=\"true\">जिन पदों के बीजीय गुणनखंड बिल्कुल समान होते हैं उन्हें समान पद कहते हैं, जैसे \\(2xy\\) और \\(-5xy\\)। अलग-अलग बीजीय गुणनखंड वाले पद असमान पद होते हैं, जैसे \\(2xy\\) और \\(2x\\)।</span>","prerequisite_ids":[],"child_concept_ids":[]},{"id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_3","name":"Addition and Subtraction of Expressions","name_hindi":"व्यंजकों का योग और घटाव","definition_raw":"Only like terms can be combined by adding or subtracting their coefficients. For example, \\(7x + 5x = (7+5)x = 12x\\), whereas unlike terms such as \\(7x + 5y\\) cannot be merged.","definition_math_insulated":"<span class=\"math-var\" data-math=\"true\">Only like terms can be combined by adding or subtracting their coefficients. For example, \\(7x + 5x = (7+5)x = 12x\\), whereas unlike terms such as \\(7x + 5y\\) cannot be merged.</span>","definition_hindi":"केवल समान पदों को ही उनके गुणांकों को जोड़कर या घटाकर मिलाया जा सकता है। उदाहरण के लिए, \\(7x + 5x = (7+5)x = 12x\\), जबकि असमान पद जैसे \\(7x + 5y\\) को मिलाया नहीं जा सकता।","definition_hindi_math_insulated":"<span class=\"math-var\" data-math=\"true\">केवल समान पदों को ही उनके गुणांकों को जोड़कर या घटाकर मिलाया जा सकता है। उदाहरण के लिए, \\(7x + 5x = (7+5)x = 12x\\), जबकि असमान पद जैसे \\(7x + 5y\\) को मिलाया नहीं जा सकता।</span>","prerequisite_ids":[],"child_concept_ids":[]}],"misconceptions":[{"id":"misc:mathematics:c7:c7_math_algebraic_expressions:m_1","concept_id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_2","name":"Add Unlike Terms","description":"Student combines coefficients of different variables, treating unlike terms as like terms (e.g. \\(2x + 3y = 5xy\\) or \\(4x + 3 = 7x\\)).","description_hindi":"छात्र अलग-अलग चरों के गुणांकों को जोड़ देता है और असमान पदों को समान मान लेता है (जैसे \\(2x + 3y = 5xy\\))।","observable_signals":["signal:misc:mathematics:c7:c7_math_algebraic_expressions:m_1:incorrect_attempt"],"confidence_weight":0.85,"remediation_strategy":"Terms with distinct variable factors cannot be combined into a single term; they remain separate in the sum."},{"id":"misc:mathematics:c7:c7_math_algebraic_expressions:m_2","concept_id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_1","name":"Sign Inversion Error","description":"Student ignores the minus sign preceding a term, misidentifying negative coefficients as positive (e.g. coefficient of \\(-5x\\) reported as 5).","description_hindi":"छात्र पद के पहले लगे ऋण चिह्न को अनदेखा कर देता है और ऋणात्मक गुणांक को धनात्मक मान लेता है।","observable_signals":["signal:misc:mathematics:c7:c7_math_algebraic_expressions:m_2:incorrect_attempt"],"confidence_weight":0.85,"remediation_strategy":"The sign immediately preceding a term belongs to its coefficient. For \\(-5x\\), the numerical coefficient is \\(-5\\)."},{"id":"misc:mathematics:c7:c7_math_algebraic_expressions:m_3","concept_id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_2","name":"Exponent Confusion","description":"Student combines terms with the same variable letter but different exponents (e.g. treating \\(x^2\\) and \\(x\\) as like terms).","description_hindi":"छात्र समान चर लेकिन अलग-अलग घात वाले पदों को मिला देता है (जैसे \\(x^2\\) और \\(x\\) को समान पद मान लेना)।","observable_signals":["signal:misc:mathematics:c7:c7_math_algebraic_expressions:m_3:incorrect_attempt"],"confidence_weight":0.85,"remediation_strategy":"Like terms require identical variables raised to identical powers. \\(x^2\\) and \\(x\\) have different powers and are unlike."}],"content_blocks":[{"id":"cnt:mathematics:c7:c7_math_algebraic_expressions:def_1","type":"concept_def","concept_id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_1","text_english":"An algebraic expression is formed from terms. For example, in \\(4x^2 - 3xy\\), the terms are \\(4x^2\\) and \\(-3xy\\). In the term \\(4x^2\\), 4 is the numerical coefficient and \\(x^2\\) is the variable factor.","text_hindi":"बीजीय व्यंजक पदों से बनता है। उदाहरण के लिए, \\(4x^2 - 3xy\\) में पद \\(4x^2\\) और \\(-3xy\\) हैं। पद \\(4x^2\\) में 4 संख्यात्मक गुणांक है और \\(x^2\\) चर गुणनखंड है।","text_hindi_math_insulated":"<span class=\"math-var\" data-math=\"true\">बीजीय व्यंजक पदों से बनता है। उदाहरण के लिए, \\(4x^2 - 3xy\\) में पद \\(4x^2\\) और \\(-3xy\\) हैं। पद \\(4x^2\\) में 4 संख्यात्मक गुणांक है और \\(x^2\\) चर गुणनखंड है।</span>","text_math_insulated":"<span class=\"math-var\" data-math=\"true\">An algebraic expression is formed from terms. For example, in \\(4x^2 - 3xy\\), the terms are \\(4x^2\\) and \\(-3xy\\). In the term \\(4x^2\\), 4 is the numerical coefficient and \\(x^2\\) is the variable factor.</span>","hindi_translation":{"phonetics":"","word_map":{"algebraic expression":"बीजीय व्यंजक","algebraic":"बीजीय","expression":"व्यंजक","variable":"चर","constant":"अचर","coefficient":"गुणांक","coefficients":"गुणांक","term":"पद","terms":"पद","like terms":"समान पद","unlike terms":"असमान पद","factor":"गुणनखंड","factors":"गुणनखंड","numerical":"संख्यात्मक","addition":"योग","subtraction":"घटाव","perimeter":"परिमाप","rectangle":"आयत","value":"मान","power":"घात","powers":"घात"}},"provenance_source":"pdf:sha256:946b5a77196011c79a29ba562ef6c41b80d0d829141be1bce1101918aa0fb0c7","fidelity_score":1},{"id":"cnt:mathematics:c7:c7_math_algebraic_expressions:def_2","type":"concept_def","concept_id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_2","text_english":"Terms having the exact same algebraic factors are called like terms, such as \\(2xy\\) and \\(-5xy\\). Terms with different algebraic factors are unlike terms, such as \\(2xy\\) and \\(2x\\).","text_hindi":"जिन पदों के बीजीय गुणनखंड बिल्कुल समान होते हैं उन्हें समान पद कहते हैं, जैसे \\(2xy\\) और \\(-5xy\\)। अलग-अलग बीजीय गुणनखंड वाले पद असमान पद होते हैं, जैसे \\(2xy\\) और \\(2x\\)।","text_hindi_math_insulated":"<span class=\"math-var\" data-math=\"true\">जिन पदों के बीजीय गुणनखंड बिल्कुल समान होते हैं उन्हें समान पद कहते हैं, जैसे \\(2xy\\) और \\(-5xy\\)। अलग-अलग बीजीय गुणनखंड वाले पद असमान पद होते हैं, जैसे \\(2xy\\) और \\(2x\\)।</span>","text_math_insulated":"<span class=\"math-var\" data-math=\"true\">Terms having the exact same algebraic factors are called like terms, such as \\(2xy\\) and \\(-5xy\\). Terms with different algebraic factors are unlike terms, such as \\(2xy\\) and \\(2x\\).</span>","hindi_translation":{"phonetics":"","word_map":{"algebraic expression":"बीजीय व्यंजक","algebraic":"बीजीय","expression":"व्यंजक","variable":"चर","constant":"अचर","coefficient":"गुणांक","coefficients":"गुणांक","term":"पद","terms":"पद","like terms":"समान पद","unlike terms":"असमान पद","factor":"गुणनखंड","factors":"गुणनखंड","numerical":"संख्यात्मक","addition":"योग","subtraction":"घटाव","perimeter":"परिमाप","rectangle":"आयत","value":"मान","power":"घात","powers":"घात"}},"provenance_source":"pdf:sha256:946b5a77196011c79a29ba562ef6c41b80d0d829141be1bce1101918aa0fb0c7","fidelity_score":1},{"id":"cnt:mathematics:c7:c7_math_algebraic_expressions:def_3","type":"concept_def","concept_id":"cpt:mathematics:c7:c7_math_algebraic_expressions:c_3","text_english":"Only like terms can be combined by adding or subtracting their coefficients. For example, \\(7x + 5x = (7+5)x = 12x\\), whereas unlike terms such as \\(7x + 5y\\) cannot be merged.","text_hindi":"केवल समान पदों को ही उनके गुणांकों को जोड़कर या घटाकर मिलाया जा सकता है। उदाहरण के लिए, \\(7x + 5x = (7+5)x = 12x\\), जबकि असमान पद जैसे \\(7x + 5y\\) को मिलाया नहीं जा सकता।","text_hindi_math_insulated":"<span class=\"math-var\" data-math=\"true\">केवल समान पदों को ही उनके गुणांकों को जोड़कर या घटाकर मिलाया जा सकता है। उदाहरण के लिए, \\(7x + 5x = (7+5)x = 12x\\), जबकि असमान पद जैसे \\(7x + 5y\\) को मिलाया नहीं जा सकता।</span>","text_math_insulated":"<span class=\"math-var\" data-math=\"true\">Only like terms can be combined by adding or subtracting their coefficients. For example, \\(7x + 5x = (7+5)x = 12x\\), whereas unlike terms such as \\(7x + 5y\\) cannot be merged.</span>","hindi_translation":{"phonetics":"","word_map":{"algebraic expression":"बीजीय व्यंजक","algebraic":"बीजीय","expression":"व्यंजक","variable":"चर","constant":"अचर","coefficient":"गुणांक","coefficients":"गुणांक","term":"पद","terms":"पद","like terms":"समान पद","unlike terms":"असमान पद","factor":"गुणनखंड","factors":"गुणनखंड","numerical":"संख्यात्मक","addition":"योग","subtraction":"घटाव","perimeter":"परिमाप","rectangle":"आयत","value":"मान","power":"घात","powers":"घात"}},"provenance_source":"pdf:sha256:946b5a77196011c79a29ba562ef6c41b80d0d829141be1bce1101918aa0fb0c7","fidelity_score":1}],"experience_graph":{"initial_state_id":"state:intro","states":[{"id":"state:intro","name":"Concept Discovery","type":"concept_card","content_ids":["cnt:mathematics:c7:c7_math_algebraic_expressions:def_1","cnt:mathematics:c7:c7_math_algebraic_expressions:def_2","cnt:mathematics:c7:c7_math_algebraic_expressions:def_3"]},{"id":"state:sim","name":"Interactive Manipulative Lab","type":"interactive_sim","capability_id":"cap:mathematics:c7:c7_math_algebraic_expressions:sim_1","content_ids":[]}],"transitions":[{"from_state_id":"state:intro","to_state_id":"state:sim","trigger_event":"NEXT_CARD"}]},"visual_grammar":{"spatial_model":"card_stack","density_tier":"compact_mobile","primary_color_theme":"#4F46E5","touch_target_min_px":44},"assessment_items":[],"capability_requirements":[{"id":"cap:mathematics:c7:c7_math_algebraic_expressions:sim_1","subject":"Mathematics","grade":7,"mechanics":["interactive_lab","parameter_sliders","concept_simulations"],"interaction_model":"layer_1_sim","offline_required":true}],"adaptive_policy":{"max_retries":3,"dda_difficulty_step":0.1,"remediation_threshold":0.6,"teas_historical_weight":0.6,"teas_recent_weight":0.4},"learner_agency":{"self_pacing_allowed":true,"can_skip_simulation":false,"hint_request_allowed":true,"max_hints_per_item":4,"preferred_modality":"multimodal"},"motivation_intent":{"narrative_frame":"Discover the world of Algebraic Expressions","xp_reward_warmup":5,"xp_reward_deep_dive":10,"xp_reward_boss":20,"streak_contribution":true,"celebration_intensity":"standard"},"accessibility_envelope":{"min_viewport_width_px":360,"min_viewport_height_px":640,"target_aspect_ratios":["16:9","19.5:9","20:9"],"touch_target_min_px":44,"primary_language":"hi","bilingual_pair":"en","reading_grade_level":7,"screen_reader_compatible":true,"high_contrast_mode_supported":true,"reduced_motion_supported":true,"max_bundle_size_mb":20,"offline_first":true,"cdn_dependencies_allowed":false},"experience_acceptance_contract":{"min_objectives_covered":3,"min_assessment_items":9,"all_misconceptions_linked":true,"zero_external_requests":true,"zero_spoilers_in_distractors":true,"zero_math_lle_collisions":true,"scroll_height_lte_viewport":true,"full_event_trace_verifiable":true,"mastery_threshold_measurable":true},"compilation_manifest":{"compiled_at":"2026-12-08T22:29:35.449Z","compiler_version":"v6-canonical-1.1.0","source_artifacts":["ingest_output.json","analysis_output.json","assessment_output.json","lle_output.json"],"ir_hash":"sha256_1796768975450"}};
+const CAPABILITY_MATCHES = [{"capability_id":"cap:mathematics:c7:c7_math_algebraic_expressions:sim_1","result":{"tier":2,"status":"MATCH_FOUND","reuse_class":"ADAPTATION_CANDIDATE","runtime_verified":false,"foundation_id":"L1-PHET","resource_layer":"layer_1_sim","discovery_required":true,"discovery_policy":"always_discover_before_build: search for newer prebuilt OSS before building","capability_match":{"mechanics":["interactive_lab"],"layer_modules":["neuron","lasers","circuit-construction-kit-dc","projectile-motion","fractions-intro","scenery","dot","axon","babel"],"reuse_strategy":"EXTRACT","cleanroom_enforced":true},"provenance":{"repo":"https://github.com/phetsims","license":"GPL-3.0 / MIT"},"license":{"spdx_identifier":"GPL-3.0 / MIT","isolation_strategy":"CLEANROOM_EXTRACT_OR_CHIPPER_OFFLINE_HTML"},"reason":"Laya layer_1_sim prebuilt layer match: 'PhET Interactive Simulations' (https://github.com/phetsims). Discovery policy active: check for newer prebuilt OSS before building."}}];
 window.__AASHA_CAPABILITY_MATCHES__ = CAPABILITY_MATCHES;
 const SELECTED_RUNTIME_RESOURCE = null;
 window.__AASHA_SELECTED_RUNTIME_RESOURCE__ = SELECTED_RUNTIME_RESOURCE;
 const SOURCE_COVERAGE = {"status":"UNKNOWN","source_hash_status":"UNVERIFIED","total_items":0,"fully_covered":0,"partial":0,"omitted":0,"unmapped":0,"invalid_references":[]};
 window.__AASHA_SOURCE_COVERAGE__ = SOURCE_COVERAGE;
-const LLE_COVERAGE = {"status":"INCOMPLETE","hindi_required":true,"translatable_fields":117,"translated_fields":0,"coverage_percent":0,"missing_fields":["concept:cpt:mathematics:c7:c7_math_algebraic_expressions:c_1:name_hindi","concept:cpt:mathematics:c7:c7_math_algebraic_expressions:c_2:name_hindi","concept:cpt:mathematics:c7:c7_math_algebraic_expressions:c_3:name_hindi","content:cnt:mathematics:c7:c7_math_algebraic_expressions:def_1:text_hindi","content:cnt:mathematics:c7:c7_math_algebraic_expressions:def_2:text_hindi","content:cnt:mathematics:c7:c7_math_algebraic_expressions:def_3:text_hindi","misconception:misc:mathematics:c7:c7_math_algebraic_expressions:m_1:description_hindi","misconception:misc:mathematics:c7:c7_math_algebraic_expressions:m_2:description_hindi","misconception:misc:mathematics:c7:c7_math_algebraic_expressions:m_3:description_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_1:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_1_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_1_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_1_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_1_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_1_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_1_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_1_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_1:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_1:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_1:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_1:hints_hindi.H4_step","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_2:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_2_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_2_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_2_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_2_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_2_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_2_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_2_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_2:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_2:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_2:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_2:hints_hindi.H4_step","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_3:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_3_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_3_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_3_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_3_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_3_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_3_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_3_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_3:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_3:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_3:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_3:hints_hindi.H4_step","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_4:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_4_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_4_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_4_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_4_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_4_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_4_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_4_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_4:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_4:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_4:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_4:hints_hindi.H4_step","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_5:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_5_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_5_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_5_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_5_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_5_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_5_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_5_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_5:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_5:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_5:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_5:hints_hindi.H4_step","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_6:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_6_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_6_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_6_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_6_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_6_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_6_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_6_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_6:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_6:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_6:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_6:hints_hindi.H4_step","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_7:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_7_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_7_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_7_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_7_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_7_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_7_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_7_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_7:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_7:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_7:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_7:hints_hindi.H4_step","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_8:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_8_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_8_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_8_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_8_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_8_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_8_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_8_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_8:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_8:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_8:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_8:hints_hindi.H4_step","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_9:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_9_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_9_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_9_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_9_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_9_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_9_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_9_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_9:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_9:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_9:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_9:hints_hindi.H4_step"]};
+const LLE_COVERAGE = {"status":"INCOMPLETE","hindi_required":true,"translatable_fields":117,"translated_fields":9,"coverage_percent":8,"missing_fields":["assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_1:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_1_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_1_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_1_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_1_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_1_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_1_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_1_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_1:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_1:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_1:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_1:hints_hindi.H4_step","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_2:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_2_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_2_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_2_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_2_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_2_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_2_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_2_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_2:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_2:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_2:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_2:hints_hindi.H4_step","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_3:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_3_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_3_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_3_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_3_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_3_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_3_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_3_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_3:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_3:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_3:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_3:hints_hindi.H4_step","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_4:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_4_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_4_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_4_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_4_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_4_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_4_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_4_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_4:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_4:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_4:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_4:hints_hindi.H4_step","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_5:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_5_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_5_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_5_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_5_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_5_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_5_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_5_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_5:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_5:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_5:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_5:hints_hindi.H4_step","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_6:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_6_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_6_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_6_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_6_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_6_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_6_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_6_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_6:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_6:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_6:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_6:hints_hindi.H4_step","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_7:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_7_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_7_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_7_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_7_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_7_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_7_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_7_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_7:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_7:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_7:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_7:hints_hindi.H4_step","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_8:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_8_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_8_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_8_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_8_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_8_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_8_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_8_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_8:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_8:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_8:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_8:hints_hindi.H4_step","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_9:prompt_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_9_1:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_9_2:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_9_2:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_9_3:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_9_3:distractor_explanation_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_9_4:text_hindi","option:opt:mathematics:c7:c7_math_algebraic_expressions:q_9_4:distractor_explanation_hindi","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_9:hints_hindi.H1_hook","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_9:hints_hindi.H2_concept","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_9:hints_hindi.H3_formula","assessment:ast:mathematics:c7:c7_math_algebraic_expressions:q_9:hints_hindi.H4_step"]};
 window.__AASHA_LLE_COVERAGE__ = LLE_COVERAGE;
 
 // ── V6RuntimeBus (inline) ────────────────────────────────────────────────
@@ -240,226 +244,215 @@ class AashaSimElement extends HTMLElement {
   get adapter() { return this._adapter; }
 }
 // ── Domain Interactive Simulation Script ─────────────────────────────
+(function() {
+  if (customElements.get('aasha-sim-balance-equation')) return;
 
-      class AashaMathBattleSim extends HTMLElement {
-        constructor() {
-          super();
-          this.attachShadow({ mode: 'open' });
-          this.topic = "Algebraic Expressions";
-          this.grade = 7;
-          this.rounds = [{"qEn":"Step 1: In Algebraic Expressions, isolate the first variable term in: 4x + 8 = 32. What does 4x equal?","qHi":"चरण 1: Algebraic Expressions में, 4x + 8 = 32 में पहले चर पद को अलग करें। 4x किसके बराबर है?","optsEn":["24 (32 - 8)","16","32","40"],"optsHi":["24 (32 - 8)","16","32","40"],"correct":0,"hint":"Subtract 8 from both sides of the equation."},{"qEn":"Step 2: If 4x = 24, divide both sides by 4 to solve for x. What is x?","qHi":"चरण 2: यदि 4x = 24 है, तो x ज्ञात करने के लिए दोनों पक्षों को 4 से विभाजित करें। x क्या है?","optsEn":["6 (24 ÷ 4)","8","4","12"],"optsHi":["6 (24 ÷ 4)","8","4","12"],"correct":0,"hint":"Divide 24 by the coefficient 4."},{"qEn":"Boss Challenge: Substitution Check: Verify the solution by evaluating 4(6) + 8. Does it equal 32?","qHi":"बॉस चुनौती: प्रतिस्थापन सत्यापन: 4(6) + 8 का मान निकालकर समाधान सत्यापित करें। क्या यह 32 के बराबर है?","optsEn":["Yes, 24 + 8 = 32 ✅","No, it equals 30","No, it equals 36","Cannot be determined"],"optsHi":["हाँ, 24 + 8 = 32 ✅","नहीं, यह 30 है","नहीं, यह 36 है","ज्ञात नहीं किया जा सकता"],"correct":0,"hint":"Multiply 4 by 6 to get 24, then add 8."}];
-          this.currentRound = 0;
-          this.score = 0;
-          this.streak = 0;
-          this.timer = 30;
-          this._timerInterval = null;
-          this.state = { lang: window.__AASHA_LANG__ || 'en', completed: false };
-        }
+  const PRESETS = [
+    { a: 2, b: 3, c: 11 },
+    { a: 3, b: 2, c: 14 },
+    { a: 2, b: 6, c: 12 },
+    { a: 4, b: 4, c: 20 },
+  ];
 
-        connectedCallback() {
-          this.render();
-          this.startTimer();
-          window.addEventListener('aasha:language_change', (e) => this.setLanguage(e.detail?.lang || 'en'));
-        }
+  class AashaSimBalanceEquationElement extends HTMLElement {
+    constructor() {
+      super();
+      this.attachShadow({ mode: 'open' });
+      const p = PRESETS[0] || PRESETS[0];
+      this.state = {
+        a: p.a, b: p.b, c: p.c,
+        root: (p.c - p.b) / p.a,
+        presetIdx: 0,
+        lang: window.__AASHA_LANG__ || 'en'
+      };
+      this._animId = null;
+    }
 
-        disconnectedCallback() { this.destroy(); }
-        pause() { if (this._timerInterval) clearInterval(this._timerInterval); }
-        resume() { this.startTimer(); }
-        destroy() { this.pause(); }
+    connectedCallback() {
+      this.render();
+      this.bindEvents();
+      this.startLoop();
+      this.emitTelemetry('mount', { state: this.state });
+    }
 
-        setLanguage(lang) {
-          this.state.lang = lang;
-          this.updateContent();
-        }
+    disconnectedCallback() {
+      if (this._animId) cancelAnimationFrame(this._animId);
+      this._animId = null;
+    }
 
-        startTimer() {
-          this.pause();
-          this._timerInterval = setInterval(() => {
-            if (this.timer > 0) {
-              this.timer--;
-              this.updateTimerDisplay();
-            } else {
-              this.onTimeExpired();
-            }
-          }, 1000);
-        }
+    getState() { return { ...this.state }; }
+    setState(s) {
+      Object.assign(this.state, s);
+      this.syncUI();
+      this.dispatchEvent(new CustomEvent('aasha:state_change', { bubbles: true, composed: true, detail: { state: this.getState() } }));
+    }
 
-        updateTimerDisplay() {
-          const tEl = this.shadowRoot.getElementById('timerVal');
-          const bar = this.shadowRoot.getElementById('timerBar');
-          if (tEl) tEl.innerText = this.timer + 's';
-          if (bar) {
-            const pct = (this.timer / 30) * 100;
-            bar.style.width = pct + '%';
-            bar.style.background = pct > 40 ? 'linear-gradient(90deg, #10B981, #38BDF8)' : 'linear-gradient(90deg, #EF4444, #F59E0B)';
-          }
-        }
+    subtractBoth(val) {
+      this.setState({ b: this.state.b - val, c: this.state.c - val });
+      this.emitTelemetry('op_subtract', { val });
+    }
 
-        onTimeExpired() {
-          this.streak = 0;
-          this.showFeedback(false, "Time expired! Don't worry, try this round again.");
-          this.timer = 20;
-          this.updateTimerDisplay();
-        }
+    addBoth(val) {
+      this.setState({ b: this.state.b + val, c: this.state.c + val });
+      this.emitTelemetry('op_add', { val });
+    }
 
-        handleOption(idx) {
-          const round = this.rounds[this.currentRound];
-          const isCorrect = (idx === round.correct);
+    divideBoth() {
+      const coeff = this.state.a;
+      if (coeff <= 1) return;
+      this.setState({ a: 1, b: this.state.b / coeff, c: this.state.c / coeff });
+      this.emitTelemetry('op_divide', { coeff });
+    }
 
-          if (isCorrect) {
-            this.score += 100 + (this.streak * 25);
-            this.streak++;
-            this.triggerSparks();
-            this.showFeedback(true, "Great strike! Perfect calculation.");
-            this.emitTelemetry('battle_round_win', { round: this.currentRound, score: this.score, streak: this.streak });
+    reset() {
+      const p = PRESETS[this.state.presetIdx];
+      this.setState({ a: p.a, b: p.b, c: p.c });
+      this.emitTelemetry('reset', {});
+    }
 
-            setTimeout(() => {
-              if (this.currentRound < this.rounds.length - 1) {
-                this.currentRound++;
-                this.timer = 30;
-                this.updateContent();
-                this.startTimer();
-              } else {
-                this.onBattleVictory();
-              }
-            }, 800);
-          } else {
-            this.streak = 0;
-            this.showFeedback(false, round.hint);
-            this.emitTelemetry('battle_round_miss', { round: this.currentRound });
-          }
-          this.updateHud();
-        }
+    nextPreset() {
+      const nextIdx = (this.state.presetIdx + 1) % PRESETS.length;
+      const p = PRESETS[nextIdx];
+      this.setState({ a: p.a, b: p.b, c: p.c, root: (p.c - p.b) / p.a, presetIdx: nextIdx });
+      this.emitTelemetry('next_preset', { presetIdx: nextIdx });
+    }
 
-        onBattleVictory() {
-          this.pause();
-          this.state.completed = true;
-          const arena = this.shadowRoot.getElementById('arenaContainer');
-          if (arena) {
-            arena.innerHTML = `
-              <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;">
-                <div style="font-size:42px;animation:bounce 1s infinite alternate;">🏆</div>
-                <div style="font-size:18px;font-weight:800;color:#FCD34D;">ARENA CHAMPION!</div>
-                <div style="font-size:13px;color:#94A3B8;">Score: ${this.score} XP | Max Streak: ${this.streak}</div>
-                <div style="font-size:12px;color:#34D399;font-weight:600;padding:6px 12px;background:#064E3B;border-radius:8px;">All Battle Steps Mastered! Proceed below ➜</div>
-              </div>
-            `;
-          }
-          this.emitTelemetry('evidence_generated', {
-            evidenceType: 'FLUENCY_ARENA_VICTORY',
-            competencyAchieved: true,
-            score: this.score,
-            topic: this.topic
-          });
-          this.dispatchEvent(new CustomEvent('aasha:telemetry', {
-            bubbles: true,
-            composed: true,
-            detail: { isCorrect: true, competencyAchieved: true, simType: 'math-battle' }
-          }));
-        }
+    emitTelemetry(eventType, payload) {
+      this.dispatchEvent(new CustomEvent('aasha:telemetry', {
+        bubbles: true, composed: true,
+        detail: { foundationId: 'F26', experienceId: 'balance_equation_sim', eventType, payload, timestamp: Date.now() }
+      }));
+    }
 
-        triggerSparks() {
-          const card = this.shadowRoot.getElementById('questionCard');
-          if (card) {
-            card.classList.add('flash-spark');
-            setTimeout(() => card.classList.remove('flash-spark'), 400);
-          }
-        }
-
-        showFeedback(ok, text) {
-          const fb = this.shadowRoot.getElementById('feedbackBox');
-          if (fb) {
-            fb.style.display = 'block';
-            fb.style.color = ok ? '#34D399' : '#FCA5A5';
-            fb.style.background = ok ? 'rgba(6, 78, 59, 0.6)' : 'rgba(127, 29, 29, 0.6)';
-            fb.innerText = text;
-            setTimeout(() => { if (fb) fb.style.display = 'none'; }, 2000);
-          }
-        }
-
-        updateHud() {
-          const scoreEl = this.shadowRoot.getElementById('scoreVal');
-          const streakEl = this.shadowRoot.getElementById('streakVal');
-          const roundEl = this.shadowRoot.getElementById('roundVal');
-          if (scoreEl) scoreEl.innerText = this.score + ' XP';
-          if (streakEl) streakEl.innerText = this.streak > 1 ? '🔥 ' + this.streak + 'x' : '';
-          if (roundEl) roundEl.innerText = 'Round ' + (this.currentRound + 1) + '/' + this.rounds.length;
-        }
-
-        emitTelemetry(event, data) {
-          this.dispatchEvent(new CustomEvent('aasha:telemetry', {
-            bubbles: true,
-            composed: true,
-            detail: { simType: 'math-battle', event, ...data, timestamp: Date.now() }
-          }));
-        }
-
-        render() {
-          this.shadowRoot.innerHTML = `
-            <style>
-              :host { display: block; width: 100%; height: 100%; font-family: system-ui, sans-serif; }
-              .arena { display: flex; flex-direction: column; width: 100%; height: 100%; background: #0B0F19; border-radius: 12px; border: 1.5px solid #312E81; padding: 10px; box-sizing: border-box; gap: 8px; position: relative; overflow: hidden; }
-              .hud { display: flex; justify-content: space-between; align-items: center; width: 100%; padding: 4px 8px; font-size: 12px; font-weight: 700; color: #E0E7FF; }
-              .streak { color: #F59E0B; }
-              .score { color: #38BDF8; }
-              .timer-track { width: 100%; height: 4px; background: #1E293B; border-radius: 2px; overflow: hidden; margin-top: 2px; }
-              .timer-bar { height: 100%; width: 100%; background: linear-gradient(90deg, #10B981, #38BDF8); transition: width 1s linear; }
-              .card { background: #1E1B4B; border: 1px solid #4338CA; border-radius: 10px; padding: 12px; margin-top: 4px; text-align: center; position: relative; transition: all 0.2s; }
-              .flash-spark { border-color: #34D399; box-shadow: 0 0 16px rgba(52, 211, 153, 0.6); transform: scale(1.02); }
-              .q-text { font-size: 14px; font-weight: 700; color: #F8FAFC; line-height: 1.5; margin-bottom: 8px; }
-              .options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; margin-top: 8px; }
-              .opt-btn { min-height: 44px; min-width: 44px; padding: 8px; background: #312E81; border: 1px solid #4F46E5; border-radius: 8px; color: #F1F5F9; font-size: 13px; font-weight: 700; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; box-sizing: border-box; touch-action: manipulation; }
-              button, input, select { min-width: 44px; min-height: 44px; }
-              .opt-btn:active { transform: scale(0.96); background: #4338CA; }
-              .feedback-box { display: none; padding: 6px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; text-align: center; margin-top: 6px; }
-              @keyframes bounce { from { transform: translateY(0); } to { transform: translateY(-8px); } }
-            </style>
-            <div class="arena" id="arenaContainer">
-              <div class="hud">
-                <span id="roundVal">Round 1/3</span>
-                <span class="streak" id="streakVal"></span>
-                <span class="score" id="scoreVal">0 XP</span>
-                <span id="timerVal" style="color:#FCD34D;">30s</span>
-              </div>
-              <div class="timer-track"><div class="timer-bar" id="timerBar"></div></div>
-              <div class="card" id="questionCard">
-                <div class="q-text" id="questionText">Loading challenge...</div>
-                <div class="options" id="optionsGrid"></div>
-                <div class="feedback-box" id="feedbackBox"></div>
-              </div>
+    render() {
+      this.shadowRoot.innerHTML = `
+        <style>
+          :host { display: block; width: 100%; max-width: 600px; margin: 0 auto; font-family: system-ui, sans-serif; box-sizing: border-box; }
+          .sim-box { background: #0F172A; color: #F8FAFC; border: 1px solid #334155; border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+          .header { display: flex; justify-content: space-between; align-items: center; }
+          .title { font-weight: 700; color: #F59E0B; font-size: 0.95rem; }
+          .stage { width: 100%; height: 180px; background: #1E293B; border-radius: 10px; border: 1px solid #334155; }
+          canvas { width: 100%; height: 100%; }
+          .eq-banner { background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.3); border-radius: 8px; padding: 8px; text-align: center; font-weight: 800; font-size: 1.1rem; color: #F59E0B; }
+          .grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+          button, .btn { min-width: 44px; min-height: 44px; padding: 6px 10px; background: #334155; color: #FFF; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; touch-action: manipulation; }
+          .btn-op { background: rgba(56, 189, 248, 0.2); color: #38BDF8; }
+          button:disabled { opacity: 0.4; cursor: not-allowed; }
+        </style>
+        <div class="sim-box">
+          <div class="header">
+            <span class="title">⚖️ Balance Equation Solver (F26)</span>
+            <div style="display: flex; gap: 6px;">
+              <button id="btnNext" title="Next Preset">📋 Next</button>
+              <button id="btnReset" title="Reset">↺</button>
             </div>
-          `;
-          this.updateContent();
-        }
+          </div>
+          <div class="stage"><canvas id="cv" width="560" height="180"></canvas></div>
+          <div class="eq-banner" id="dispEq">2x + 3 = 11</div>
+          <div class="grid">
+            <button class="btn btn-op" id="bSubConst">−b Both</button>
+            <button class="btn btn-op" id="bSub1">−1 Both</button>
+            <button class="btn btn-op" id="bAdd1">+1 Both</button>
+            <button class="btn btn-op" id="bDiv">÷ Coeff</button>
+          </div>
+        </div>
+      `;
+    }
 
-        updateContent() {
-          const isHi = this.state.lang === 'hi';
-          const round = this.rounds[this.currentRound];
-          const qEl = this.shadowRoot.getElementById('questionText');
-          const grid = this.shadowRoot.getElementById('optionsGrid');
-          this.updateHud();
+    bindEvents() {
+      const q = (id) => this.shadowRoot.getElementById(id);
+      q('bSubConst').addEventListener('click', () => { if (this.state.b !== 0) this.subtractBoth(this.state.b); });
+      q('bSub1').addEventListener('click', () => this.subtractBoth(1));
+      q('bAdd1').addEventListener('click', () => this.addBoth(1));
+      q('bDiv').addEventListener('click', () => this.divideBoth());
+      q('btnReset').addEventListener('click', () => this.reset());
+      q('btnNext').addEventListener('click', () => this.nextPreset());
+    }
 
-          if (qEl && round) {
-            qEl.innerText = isHi ? round.qHi : round.qEn;
-          }
+    syncUI() {
+      const q = (id) => this.shadowRoot.getElementById(id);
+      if (!q('dispEq')) return;
+      const { a, b, c } = this.state;
+      let lhs = a > 0 ? (a === 1 ? 'x' : a + 'x') : '';
+      if (b > 0) lhs += ' + ' + b;
+      else if (b < 0) lhs += ' − ' + Math.abs(b);
+      q('dispEq').textContent = (lhs || '0') + ' = ' + c;
+      q('bSubConst').disabled = b === 0;
+      q('bDiv').disabled = a <= 1 || b !== 0;
+    }
 
-          if (grid && round) {
-            grid.innerHTML = '';
-            const opts = isHi ? round.optsHi : round.optsEn;
-            opts.forEach((optText, idx) => {
-              const btn = document.createElement('button');
-              btn.className = 'opt-btn';
-              btn.innerText = optText;
-              btn.addEventListener('click', () => this.handleOption(idx));
-              grid.appendChild(btn);
-            });
-          }
-        }
-      }
-      if (!customElements.get('aasha-sim')) {
-        customElements.define('aasha-sim', AashaMathBattleSim);
-      }
-    
+    startLoop() {
+      const cv = this.shadowRoot.getElementById('cv');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      const loop = () => {
+        this.draw(ctx, cv.width, cv.height);
+        this._animId = requestAnimationFrame(loop);
+      };
+      this._animId = requestAnimationFrame(loop);
+    }
+
+    draw(ctx, w, h) {
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2, cy = h * 0.48, beamLen = 180;
+      const { a, b, c, root } = this.state;
+      const diff = (a * root + b) - c;
+      const angle = Math.max(-0.25, Math.min(0.25, diff * 0.04));
+
+      // Stand
+      ctx.beginPath();
+      ctx.moveTo(cx - 20, h - 10);
+      ctx.lineTo(cx + 20, h - 10);
+      ctx.lineTo(cx, cy);
+      ctx.closePath();
+      ctx.fillStyle = '#475569';
+      ctx.fill();
+
+      // Beam
+      const cos = Math.cos(angle), sin = Math.sin(angle);
+      const lx = cx - beamLen * cos, ly = cy - beamLen * sin;
+      const rx = cx + beamLen * cos, ry = cy + beamLen * sin;
+
+      ctx.beginPath();
+      ctx.moveTo(lx, ly);
+      ctx.lineTo(rx, ry);
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = diff === 0 ? '#10B981' : '#F59E0B';
+      ctx.stroke();
+
+      // Pans
+      const panDrop = 40;
+      const drawP = (px, py, text) => {
+        ctx.beginPath();
+        ctx.moveTo(px, py);
+        ctx.lineTo(px - 35, py + panDrop);
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + 35, py + panDrop);
+        ctx.strokeStyle = '#64748B';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.rect(px - 40, py + panDrop, 80, 10);
+        ctx.fillStyle = '#334155';
+        ctx.fill();
+
+        ctx.font = 'bold 11px sans-serif';
+        ctx.fillStyle = '#F8FAFC';
+        ctx.textAlign = 'center';
+        ctx.fillText(text, px, py + panDrop + 22);
+      };
+
+      drawP(lx, ly, 'LHS: ' + (a > 0 ? a + 'x+' + b : b));
+      drawP(rx, ry, 'RHS: ' + c);
+    }
+  }
+
+  customElements.define('aasha-sim-balance-equation', AashaSimBalanceEquationElement);
+  if (!customElements.get('aasha-sim')) {
+    customElements.define('aasha-sim', AashaSimBalanceEquationElement);
+  }
+})();
 
 if (typeof customElements !== 'undefined' && !customElements.get('aasha-sim')) {
   customElements.define('aasha-sim', AashaSimElement);
@@ -512,28 +505,27 @@ function insulateMathContent(raw) {
   if (!raw) return { text: '', tokens: {} };
   var tokens = {};
   var c = 0;
-  raw = raw.replace(/\[([sS]*?)\]/g, function(m, inner){
+  raw = raw.replace(/\\\[([\s\S]*?)\\\]/g, function(m, inner){
     var k = '__AASHA_MATH_' + (c++) + '__';
     tokens[k] = formatKatexMath(inner);
     return k;
   });
-  raw = raw.replace(/\(([sS]*?)\)/g, function(m, inner){
+  raw = raw.replace(/\\\(([\s\S]*?)\\\)/g, function(m, inner){
     var k = '__AASHA_MATH_' + (c++) + '__';
     tokens[k] = formatKatexMath(inner);
     return k;
   });
-  raw = raw.replace(/$$([sS]*?)$$/g, function(m, inner){
+  raw = raw.replace(/\$\$([\s\S]*?)\$\$/g, function(m, inner){
     var k = '__AASHA_MATH_' + (c++) + '__';
     tokens[k] = formatKatexMath(inner);
     return k;
   });
-  raw = raw.replace(/$([^$
-]+?)$/g, function(m, inner){
+  raw = raw.replace(/\$([^\$\n]+?)\$/g, function(m, inner){
     var k = '__AASHA_MATH_' + (c++) + '__';
     tokens[k] = formatKatexMath(inner);
     return k;
   });
-  raw = raw.replace(/<span[^>]*class=["'][^"']*(?:math-var|katex-math)[^"']*["'][^>]*>[sS]*?</span>/gi, function(m){
+  raw = raw.replace(/<span[^>]*class=["'][^"']*(?:math-var|katex-math)[^"']*["'][^>]*>[\s\S]*?<\/span>/gi, function(m){
     var k = '__AASHA_MATH_' + (c++) + '__';
     tokens[k] = m;
     return k;
@@ -541,28 +533,48 @@ function insulateMathContent(raw) {
   return { text: raw, tokens: tokens };
 }
 
-// ── Bilingual rt() with KaTeX Math Restoration ───────────────────────────
-const WM=(IR.content_blocks[0]?.hindi_translation?.word_map)||{};
+// ── Bilingual rt() with Multi-Block WordMap, Math Restoration & Escaping ──
+const WM = {};
+const WM_REV = {};
+const PHONETICS_MAP = {};
+(IR.content_blocks || []).forEach(function(blk){
+  const wm = blk?.hindi_translation?.word_map || {};
+  const ph = blk?.hindi_translation?.phonetics || '';
+  Object.keys(wm).forEach(function(k){
+    WM[k] = wm[k];
+    if (wm[k]) WM_REV[String(wm[k]).trim()] = k;
+    if (ph && !PHONETICS_MAP[k]) PHONETICS_MAP[k] = ph;
+  });
+});
+function escAttr(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
 function rt(text){
   if(!text)return '';
   var ins = insulateMathContent(String(text));
   var raw = ins.text;
   var tokens = ins.tokens;
+  const hi = window.AashaLang?.get()==='hi';
+  const activeMap = hi && Object.keys(WM_REV).length > 0 ? Object.assign({}, WM, WM_REV) : WM;
 
-  if (Object.keys(WM).length > 0) {
-    const keys=Object.keys(WM).sort((a,b)=>b.length-a.length);
+  if (Object.keys(activeMap).length > 0) {
+    const keys=Object.keys(activeMap).sort((a,b)=>b.length-a.length);
     let out='',i=0;
     while(i<raw.length){
       if(raw[i]==='<'){const ci=raw.indexOf('>',i);if(ci>=0){out+=raw.slice(i,ci+1);i=ci+1;continue;}}
       let matched=false;
-      if(i===0||!/[a-zA-Z]/.test(raw[i-1])){
-        for(const k of keys){
-          const sub=raw.slice(i,i+k.length);
-          if(sub.toLowerCase()===k.toLowerCase()){
-            const ai=i+k.length;if(ai<raw.length&&/[a-zA-Z]/.test(raw[ai]))continue;
-            out+='<span class="word" data-w="'+sub.toLowerCase()+'" data-h="'+(WM[k]||'')+'">'+sub+'</span>';
-            i+=k.length;matched=true;break;
-          }
+      const isAsciiWordStart = i===0||!/[a-zA-Z]/.test(raw[i-1]);
+      for(const k of keys){
+        const isAsciiKey = /^[a-zA-Z0-9s-]+$/.test(k);
+        if(isAsciiKey && !isAsciiWordStart) continue;
+        const sub=raw.slice(i,i+k.length);
+        if(sub.toLowerCase()===k.toLowerCase()){
+          const ai=i+k.length;
+          if(isAsciiKey && ai<raw.length && /[a-zA-Z]/.test(raw[ai]))continue;
+          const meaning = activeMap[k] || '';
+          const phon = PHONETICS_MAP[k] || PHONETICS_MAP[meaning] || '';
+          out+='<span class="word" data-w="'+escAttr(sub)+'" data-h="'+escAttr(meaning)+'" data-p="'+escAttr(phon)+'">'+sub+'</span>';
+          i+=k.length;matched=true;break;
         }
       }
       if(!matched){out+=raw[i];i++;}
@@ -572,27 +584,11 @@ function rt(text){
 
   for (var k in tokens) {
     if (raw.indexOf(k) !== -1) {
-      raw = raw.replace(new RegExp(k, 'g'), tokens[k]);
+      var val = tokens[k];
+      raw = raw.split(k).join(val);
     }
   }
   return raw;
-}
-  while(i<text.length){
-    if(text[i]==='<'){const ci=text.indexOf('>',i);if(ci>=0){out+=text.slice(i,ci+1);i=ci+1;continue;}}
-    let matched=false;
-    if(i===0||!/[a-zA-Z]/.test(text[i-1])){
-      for(const k of keys){
-        const sub=text.slice(i,i+k.length);
-        if(sub.toLowerCase()===k.toLowerCase()){
-          const ai=i+k.length;if(ai<text.length&&/[a-zA-Z]/.test(text[ai]))continue;
-          out+='<span class="word" data-w="'+sub.toLowerCase()+'" data-h="'+WM[k]+'">'+sub+'</span>';
-          i+=k.length;matched=true;break;
-        }
-      }
-    }
-    if(!matched){out+=text[i];i++;}
-  }
-  return out;
 }
 
 // ── ExperienceGraph Walker ─────────────────────────────────────────────
@@ -772,13 +768,16 @@ class V6Exp {
   _renderRemediation(){
     const c=this.ir.concept_graph[0];const m=this.ir.misconceptions[0];
     const hi=window.AashaLang?.get()==='hi';
+    const cBody = hi?(c?.definition_hindi_math_insulated||c?.definition_hindi||c?.definition_math_insulated):(c?.definition_raw||c?.definition_math_insulated)||'';
+    const mBody = m ? (hi?(m.description_hindi||m.description):m.description) : '';
     this._s(
       '<div class="remediation"><div class="remediation-title">📚 '+(hi?'फिर से देखें: ':'Revisit: ')+(hi?(c?.name_hindi||c?.name):(c?.name||'Concept'))+'</div>'+
-      '<div class="remediation-body">'+(hi?(c?.definition_hindi_math_insulated||c?.definition_hindi||c?.definition_math_insulated):(c?.definition_raw||c?.definition_math_insulated)||'')+'</div></div>'+
+      '<div class="remediation-body">'+rt(cBody)+'</div></div>'+
       (m?'<div class="remediation" style="margin-top:10px;"><div class="remediation-title">⚠️ '+(hi?'गलतफहमी':'Misconception')+'</div>'+
-      '<div class="remediation-body">'+(hi?(m.description_hindi||m.description):m.description)+'</div></div>':'')
+      '<div class="remediation-body">'+rt(mBody)+'</div></div>':'')
     );
-    this._n('<button class="nav-btn primary" id="continueBtn" onclick="exp.retry()">Try Again ↩</button>');
+    this._bindWT();
+    this._n('<button class="nav-btn primary" id="continueBtn" onclick="exp.retry()">'+(hi?'फिर कोशिश करें ↩':'Try Again ↩')+'</button>');
   }
 
   _renderComplete(){
@@ -796,12 +795,13 @@ class V6Exp {
   }
 
   _masteryReport(){
+    const hi=window.AashaLang?.get()==='hi';
     let h='<div style="margin-top:16px;text-align:left;">';
     for(const c of this.ir.concept_graph){
       const m=this.bus.getMastery(c.id);const p=Math.round(m.compositeMastery*100);
       const st=p>=80?'✅':p>=60?'⚠️':'❌';
       h+='<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">'+
-        '<span>'+st+'</span><span style="flex:1;font-size:13px;color:#F1F5F9;">'+c.name+'</span>'+
+        '<span>'+st+'</span><span style="flex:1;font-size:13px;color:#F1F5F9;">'+(hi?(c.name_hindi||c.name):c.name)+'</span>'+
         '<div class="mastery-track" style="width:80px;"><div class="mastery-fill" style="width:'+p+'%"></div></div>'+
         '<span class="mastery-pct">'+p+'%</span></div>';
     }
@@ -903,55 +903,38 @@ class V6Exp {
     if(ov){document.getElementById('celebIcon').textContent=icon;document.getElementById('celebMsg').textContent=msg;ov.classList.add('show');setTimeout(()=>ov.classList.remove('show'),1100);}
   }
   _bindWT(){
+    window.aashaSpeakWord = function(){
+      try {
+        if (!('speechSynthesis' in window)) return;
+        const w = document.getElementById('dlgWord')?.textContent || '';
+        const h = document.getElementById('dlgHindi')?.textContent || '';
+        window.speechSynthesis.cancel();
+        if (w) {
+          const u1 = new SpeechSynthesisUtterance(w);
+          u1.lang = /[ऀ-ॿ]/.test(w) ? 'hi-IN' : 'en-IN';
+          u1.rate = 0.92;
+          window.speechSynthesis.speak(u1);
+        }
+        if (h) {
+          const u2 = new SpeechSynthesisUtterance(h);
+          u2.lang = /[ऀ-ॿ]/.test(h) ? 'hi-IN' : 'en-IN';
+          u2.rate = 0.92;
+          window.speechSynthesis.speak(u2);
+        }
+      } catch {}
+    };
     document.querySelectorAll('.word').forEach(el=>{
       el.addEventListener('click',()=>{
-        document.getElementById('dlgWord').textContent=el.dataset.w;
-        document.getElementById('dlgHindi').textContent=el.dataset.h;
+        document.getElementById('dlgWord').textContent=el.dataset.w||'';
+        document.getElementById('dlgHindi').textContent=el.dataset.h||'';
+        const phEl=document.getElementById('dlgPhonetics');
+        if(phEl) phEl.textContent=el.dataset.p?('['+el.dataset.p+']'):'';
         document.getElementById('wordDialog').showModal();
       });
     });
   }
   _initSim(){
-    const el=document.getElementById('simLab');if(!el)return;
-    const svg=document.getElementById('scaleSvg');if(!svg)return;
-    const parent=this;
-    class BalanceScaleAdapter extends AashaExperienceAdapter {
-      constructor(){
-        super({foundationId:'F01',foundationName:'Escape Run',experienceId:'balance-scale'});
-        this.targetX=2;this.targetUnits=4;this.curX=0;this.curUnits=0;
-      }
-      mount(c){this.container=c;this.updateUI();}
-      add(t){
-        if(t==='x')this.curX++;if(t==='1')this.curUnits++;
-        this.emitTelemetry('term_added',{type:t,curX:this.curX,curUnits:this.curUnits});
-        this.updateUI();
-      }
-      reset(){
-        this.curX=0;this.curUnits=0;
-        this.emitTelemetry('reset',{});
-        this.updateUI();
-      }
-      updateUI(){
-        const isBalanced=(this.curX===this.targetX&&this.curUnits===this.targetUnits);
-        const diff=Math.max(-15,Math.min(15,((this.curX*5+this.curUnits)-(this.targetX*5+this.targetUnits))*2));
-        const svg=document.getElementById('scaleSvg');if(svg)svg.style.transform='rotate('+diff+'deg)';
-        const txt=document.getElementById('rightPanText');
-        if(txt){
-          let s='';if(this.curX>0)s+=(this.curX===1?'x':this.curX+'x');
-          if(this.curUnits>0)s+=(s?' + ':'')+this.curUnits;
-          txt.textContent=s||'0';
-        }
-        const st=document.getElementById('balanceStatus');
-        if(st){
-          if(isBalanced)st.innerHTML='<span style="color:#34D399;font-weight:700;">🎉 Perfectly Balanced! 2x + 4 = 2x + 4</span>';
-          else if(this.curX*5+this.curUnits<this.targetX*5+this.targetUnits)st.textContent='Right pan is lighter. Keep adding terms.';
-          else st.textContent='Right pan is heavier! Hit Reset to balance.';
-        }
-        this.emitStateChange({isBalanced,curX:this.curX,curUnits:this.curUnits});
-      }
-    }
-    this.simAdapter=new BalanceScaleAdapter();
-    if(el.bindAdapter)el.bindAdapter(this.simAdapter);
+    // Simulation initialization is handled inside <aasha-sim> custom element.
   }
   simAdd(t){if(this.simAdapter)this.simAdapter.add(t);}
   simAddX(){this.simAdd('x');}

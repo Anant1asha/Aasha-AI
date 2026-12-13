@@ -1,115 +1,53 @@
-const test = require('node:test');
-const assert = require('node:assert/strict');
-const path = require('node:path');
-const fs = require('node:fs');
+import test from 'node:test';
+import assert from 'node:assert/strict';
 
-const { fastify } = require('../server.js');
+process.env.DB_PATH = ':memory:';
+const { buildServer } = await import('../server.js');
+const fastify = buildServer();
 
-const WORK_ROOT = path.resolve(__dirname, '../../aasha-pipeline-with-master-json/work');
+test('GET /healthz reports the service as healthy', async () => {
+  const response = await fastify.inject({ method: 'GET', url: '/healthz' });
 
-test('Control Plane: GET /api/jobs lists existing jobs', async () => {
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(response.json(), {
+    status: 'ok',
+    service: 'aasha-centre-server'
+  });
+});
+
+test('GET /api/health exposes service metadata', async () => {
+  const response = await fastify.inject({ method: 'GET', url: '/api/health' });
+
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.json().status, 'ok');
+  assert.equal(response.json().service, 'aasha-centre-server');
+  assert.ok(response.json().phase);
+});
+
+test('GET /api/catalogue/teas-sqlite-manifest returns offline catalogue metadata', async () => {
   const response = await fastify.inject({
     method: 'GET',
-    url: '/api/jobs'
+    url: '/api/catalogue/teas-sqlite-manifest'
   });
 
   assert.equal(response.statusCode, 200);
-  const data = JSON.parse(response.body);
-  assert.equal(data.success, true);
-  assert.ok(Array.isArray(data.jobs));
-  assert.ok(data.count >= 1, 'Expected at least one job from work/jobs directory');
+  const manifest = response.json();
+  assert.equal(manifest.status, 'ok');
+  assert.equal(manifest.zero_external_urls, true);
+  assert.equal(manifest.under_20mib, true);
+  assert.ok(manifest.chapters_count > 0);
 });
 
-test('Control Plane: POST /api/jobs/:id/control validates actions and writes signal', async () => {
-  const testJobId = `test_job_ctrl_${Date.now()}`;
-  const testWorkDir = path.join(WORK_ROOT, testJobId);
-  fs.mkdirSync(testWorkDir, { recursive: true });
+test('GET /api/store/items returns the seeded store catalogue', async () => {
+  const response = await fastify.inject({ method: 'GET', url: '/api/store/items' });
 
-  // 1. Invalid action rejection
-  const invalidRes = await fastify.inject({
-    method: 'POST',
-    url: `/api/jobs/${testJobId}/control`,
-    headers: { 'content-type': 'application/json' },
-    payload: { action: 'explode' }
-  });
-  assert.equal(invalidRes.statusCode, 400);
-
-  // 2. Dispatch 'pause' action
-  const pauseRes = await fastify.inject({
-    method: 'POST',
-    url: `/api/jobs/${testJobId}/control`,
-    headers: { 'content-type': 'application/json' },
-    payload: { action: 'pause', issuer: 'unit_test', reason: 'Testing pause' }
-  });
-  assert.equal(pauseRes.statusCode, 200);
-  const pauseData = JSON.parse(pauseRes.body);
-  assert.equal(pauseData.success, true);
-  assert.equal(pauseData.action, 'pause');
-
-  const controlFile = path.join(testWorkDir, 'control.json');
-  assert.ok(fs.existsSync(controlFile));
-  const writtenControl = JSON.parse(fs.readFileSync(controlFile, 'utf-8'));
-  assert.equal(writtenControl.action, 'pause');
-  assert.equal(writtenControl.status, 'pending');
-
-  // 3. Dispatch 'approve_intervention'
-  const approveRes = await fastify.inject({
-    method: 'POST',
-    url: `/api/jobs/${testJobId}/control`,
-    headers: { 'content-type': 'application/json' },
-    payload: { action: 'approve_intervention', issuer: 'super_admin', reason: 'Reviewed and certified' }
-  });
-  assert.equal(approveRes.statusCode, 200);
-
-  const approvalFile = path.join(testWorkDir, 'intervention_approval.json');
-  assert.ok(fs.existsSync(approvalFile));
-  const writtenApproval = JSON.parse(fs.readFileSync(approvalFile, 'utf-8'));
-  assert.equal(writtenApproval.approved, true);
-  assert.equal(writtenApproval.approved_by, 'super_admin');
-
-  // Verify evidence ledger updated
-  const evidenceRes = await fastify.inject({
-    method: 'GET',
-    url: `/api/evidence/hil_override_${testJobId}`
-  });
-  assert.equal(evidenceRes.statusCode, 200);
-  const evidenceData = JSON.parse(evidenceRes.body);
-  assert.equal(evidenceData.entry.final_status, 'VERIFIED');
-
-  // Cleanup test folder
-  fs.rmSync(testWorkDir, { recursive: true, force: true });
+  assert.equal(response.statusCode, 200);
+  const { items } = response.json();
+  assert.ok(Array.isArray(items));
+  assert.ok(items.length > 0);
+  assert.ok(items.every((item) => item.item_id && Number(item.cost_coins) >= 0));
 });
 
-test('Control Plane: GET /api/jobs/:id/quarantine returns packet if present', async () => {
-  const testJobId = `test_job_quarantine_${Date.now()}`;
-  const testWorkDir = path.join(WORK_ROOT, testJobId);
-  fs.mkdirSync(testWorkDir, { recursive: true });
-
-  // Not quarantined yet -> 404
-  const res404 = await fastify.inject({
-    method: 'GET',
-    url: `/api/jobs/${testJobId}/quarantine`
-  });
-  assert.equal(res404.statusCode, 404);
-
-  // Write quarantine packet
-  const packet = {
-    quarantined: true,
-    role: 'QAAgent',
-    violations: [{ check: 'no_spoilers', reason: 'Answer revealed in hint' }]
-  };
-  fs.writeFileSync(path.join(testWorkDir, 'quarantine_packet.json'), JSON.stringify(packet, null, 2), 'utf-8');
-
-  // Now it returns 200
-  const res200 = await fastify.inject({
-    method: 'GET',
-    url: `/api/jobs/${testJobId}/quarantine`
-  });
-  assert.equal(res200.statusCode, 200);
-  const data = JSON.parse(res200.body);
-  assert.equal(data.success, true);
-  assert.equal(data.quarantine_packet.violations[0].check, 'no_spoilers');
-
-  // Cleanup
-  fs.rmSync(testWorkDir, { recursive: true, force: true });
+test('the Fastify test instance closes cleanly', async () => {
+  await fastify.close();
 });

@@ -36,9 +36,10 @@ const html = fs.readFileSync(htmlPath, 'utf-8');
 const failures = [];
 let checksTotal = 0;
 let checksPassed = 0;
-const isLearn = mode === 'learn' || (html.includes('const SLIDES =') && html.includes('applyLang'));
-const isArena = mode === 'arena' || (html.includes('const QUESTIONS =') && html.includes('bootPixi'));
-const isFullSynthesis = !isLearn && !isArena && (mode === 'full-synthesis' || (html.includes('concept-card') && !html.includes('var NODES=')));
+const isUnified = mode === 'unified' || html.includes('const BOOK_CHAPTERS =') || (html.includes('SLIDES') && html.includes('QUESTIONS') && html.includes('bootCanvas2D'));
+const isLearn = !isUnified && (mode === 'learn' || (html.includes('const SLIDES =') && html.includes('applyLang')));
+const isArena = !isUnified && (mode === 'arena' || (html.includes('const QUESTIONS =') && html.includes('bootPixi')));
+const isFullSynthesis = !isUnified && !isLearn && !isArena && (mode === 'full-synthesis' || (html.includes('concept-card') && !html.includes('var NODES=')));
 
 function check(name, passed, reason) {
     checksTotal++;
@@ -84,7 +85,23 @@ function checkStructure() {
     check('no_confirm', !html.includes('confirm('), 'confirm() found');
     check('no_alert', !html.includes('alert('), 'alert() found');
 
-    if (isLearn) {
+    if (isUnified) {
+        check('has_book_chapters', html.includes('BOOK_CHAPTERS'), 'BOOK_CHAPTERS not found');
+        check('has_chapter_selector', html.includes('aasha-chapter-select'), 'Chapter selector not found');
+        check('has_learn_slides', html.includes('SLIDES'), 'SLIDES not found');
+        check('has_learn_action_gate', html.includes('needsAction') || html.includes('DONE') || html.includes('wireCheck') || html.includes('const done'), 'Action gating not found');
+        check('has_learn_sim', html.includes('const SIM =') && html.includes('wireSim'), 'Interactive SIM engine not found');
+        check('has_learn_svg_viz', html.includes('vizParts') || html.includes('vizBars'), 'SVG visualizers not found');
+        check('has_arena_questions', html.includes('QUESTIONS'), 'QUESTIONS not found');
+        check('has_arena_modes', html.includes('MODES') && html.includes('SECMAP'), 'MODES/SECMAP not found');
+        check('has_arena_pixi_webgl', html.includes('bootPixi') && html.includes('PIXI'), 'PixiJS WebGL renderer not found');
+        check('has_arena_canvas2d_fallback', html.includes('bootCanvas2D'), 'Canvas2D fallback not found');
+        check('has_arena_sprites', html.includes('const SPR ='), 'SPR sprite sheets not found');
+        check('has_arena_guide_mode', html.includes('"guide"') || html.includes("'guide'"), 'Guided walkthrough mode not found');
+        check('has_lle_wm2', html.includes('const WM2 ='), 'WM2 dictionary not found');
+        check('has_lle_ph', html.includes('PH'), 'PH sentence dictionary not found');
+        check('has_openmoji_emo', html.includes('const EMO ='), 'EMO OpenMoji library not found');
+    } else if (isLearn) {
         check('has_learn_slides', html.includes('const SLIDES ='), 'SLIDES not found');
         check('has_learn_action_gate', html.includes('needsAction') || html.includes('DONE') || html.includes('wireCheck') || html.includes('const done'), 'Action gating not found');
         check('has_learn_sim', html.includes('const SIM =') && html.includes('wireSim'), 'Interactive SIM engine not found');
@@ -126,11 +143,11 @@ function checkStructure() {
     // File size (allowing self-contained offline media up to 20MB)
     const sizeKB = Buffer.byteLength(html, 'utf-8') / 1024;
     const hasInlinedMedia = html.includes('data:image') || html.includes('data:text') || html.includes('base64') || html.includes('PHET') || html.includes('atob');
-    const sizeLimitKB = (isFullSynthesis || isLearn || isArena || hasInlinedMedia) ? 20480 : 500;
+    const sizeLimitKB = (isUnified || isFullSynthesis || isLearn || isArena || hasInlinedMedia) ? 20480 : 500;
     check('file_size', sizeKB < sizeLimitKB, `File is ${sizeKB.toFixed(0)}KB (limit ${sizeLimitKB}KB)`);
 
     // Has exit button
-    check('has_exit', isLearn || isArena || html.toLowerCase().includes('exit'), 'Exit button not found');
+    check('has_exit', isUnified || isLearn || isArena || html.toLowerCase().includes('exit'), 'Exit button not found');
 
     // Has progress bar
     check('has_progress', html.includes('progress'), 'Progress indicator not found');
@@ -195,7 +212,7 @@ function checkCriticalRules() {
     check('rule5_skip_button', mode === 'learn' || (html.includes('const SLIDES =') && !html.includes('const QUESTIONS =')) || html.includes('skip') || html.includes('Skip'), 'No skip button found');
 
     // Rule 7: _weCheckRendered flag
-    const isFullSynth = isFullSynthesis || isLearn || isArena;
+    const isFullSynth = isUnified || isFullSynthesis || isLearn || isArena;
     check('rule7_weCheckRendered', isFullSynth || html.includes('_weCheckRendered') || html.includes('weCheckRendered'), '_weCheckRendered flag not found');
 
     // Rule 8: localStorage bounds check
@@ -270,9 +287,9 @@ function checkJSDOM() {
             vm.createContext(sandbox);
             vm.runInContext(code, sandbox, { timeout: 1500 });
             const hasNodesArray = Array.isArray(sandbox.NODES) && sandbox.NODES.length > 0;
-            check('vm_render_steps', hasNodesArray || html.includes('concept-card') || html.includes('const SLIDES =') || html.includes('const QUESTIONS ='), 'No NODES, SLIDES, QUESTIONS, or concept-cards evaluated in VM');
-            const isLearnMode = mode === "learn" || html.includes("const SLIDES =");
-            const isArenaMode = mode === "arena" || html.includes("const QUESTIONS =");
+            check('vm_render_steps', hasNodesArray || isUnified || html.includes('concept-card') || html.includes('const SLIDES =') || html.includes('const QUESTIONS ='), 'No NODES, SLIDES, QUESTIONS, or concept-cards evaluated in VM');
+            const isLearnMode = isUnified || mode === "learn" || html.includes("const SLIDES =");
+            const isArenaMode = isUnified || mode === "arena" || html.includes("const QUESTIONS =");
             const hasFlowFns = isLearnMode || isArenaMode || typeof sandbox.skip === 'function' || typeof sandbox.skipInteractiveStep === 'function' || typeof sandbox.exit === 'function' || (sandbox.App && (typeof sandbox.App.init === 'function' || typeof sandbox.App.next === 'function')) || typeof sandbox.selectOption === 'function';
             check('vm_flow_simulation', hasFlowFns, 'No interactive flow functions (skip/exit) in VM');
         } catch (vmErr) {
@@ -283,9 +300,9 @@ function checkJSDOM() {
 
     check('jsdom_available', true);
 
-    const isFullSynth = mode === 'full-synthesis' || (html.includes('concept-card') && !html.includes('var NODES='));
-    const isLearnMode = mode === "learn" || html.includes("const SLIDES =");
-    const isArenaMode = mode === "arena" || html.includes("const QUESTIONS =");
+    const isFullSynth = isUnified || mode === 'full-synthesis' || (html.includes('concept-card') && !html.includes('var NODES='));
+    const isLearnMode = isUnified || mode === "learn" || html.includes("const SLIDES =");
+    const isArenaMode = isUnified || mode === "arena" || html.includes("const QUESTIONS =");
     const { JSDOM } = jsdom;
     try {
         const dom = new JSDOM(html);

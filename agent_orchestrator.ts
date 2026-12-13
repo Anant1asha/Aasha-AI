@@ -90,7 +90,7 @@ Output in strict JSON.`,
     // Now routes to 'lle' which triggers the 3-layer LLE cascade:
     //   Layer 1: WM dictionary (hi.json local lookup, 0 cost)
     //   Layer 2: Google Translate free endpoint (0 cost, ~500ms)
-    //   Layer 3: google/gemini-2.0-flash-exp:free via OpenRouter (Tier 1, 0 paid bleed)
+    //   Layer 3: nvidia/nemotron-3.5-lightning:free via OpenRouter (Tier 1, 0 paid bleed)
     // See: packages/llm-router/lle_cascade.ts
     taskType: 'lle',
   },

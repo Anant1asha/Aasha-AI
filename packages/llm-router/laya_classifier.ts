@@ -16,6 +16,13 @@ import * as path from 'path';
 import * as fs from 'fs';
 import { type TaskType } from '../../llm_router';
 
+export type ResourceLayer =
+  | 'layer_1_sim'
+  | 'layer_2_2d_game_physics'
+  | 'layer_3_3d_webgl'
+  | 'layer_4_diagram_animation'
+  | 'none';
+
 export interface LayaClassification {
   taskType: TaskType;
   confidence: number;
@@ -27,6 +34,9 @@ export interface LayaClassification {
   computeLatencyMs?: number;
   difficultyScore?: number;
   needsTools?: boolean;
+  resourceLayer?: ResourceLayer;
+  /** Always true for build/sim/game/visual tasks: search for new prebuilt OSS before building. */
+  discoverNewPrebuiltFirst?: boolean;
 }
 
 // Canonical Python executable for Laya virtualenv
@@ -252,6 +262,10 @@ export class LayaDaemonClient {
       (this.proc.stderr as any)?.unref?.();
       (this.proc.stdin as any)?.unref?.();
 
+      this.proc.stdin?.on('error', () => {
+        // Ignore async EPIPE errors when child process exits before stdin closes
+      });
+
       this.proc.stdout?.on('data', (data: { toString: () => string }) => {
         this.buffer += data.toString();
         this.processBuffer();
@@ -350,8 +364,10 @@ export class LayaDaemonClient {
           }
 
           const rttMs = Math.round((performance.now() - req.t0) * 100) / 100;
+          const taskType = payload.task_type as TaskType;
+          const resourceLayer = (payload.resource_layer as ResourceLayer) || 'none';
           req.resolve({
-            taskType: payload.task_type as TaskType,
+            taskType,
             confidence: payload.confidence ?? 0.8,
             script: payload.script ?? 'latin',
             isIndic: payload.is_indic ?? false,
@@ -361,6 +377,10 @@ export class LayaDaemonClient {
             computeLatencyMs: payload.latency_ms,
             difficultyScore: payload.difficulty_score,
             needsTools: payload.needs_tools,
+            resourceLayer,
+            discoverNewPrebuiltFirst:
+              payload.discover_before_build ??
+              (resourceLayer !== 'none' || taskType === 'coding' || taskType === 'design'),
           });
         }
       } catch {
@@ -410,7 +430,7 @@ export class LayaDaemonClient {
     }
     if (this.proc) {
       try {
-        if (this.proc.stdin && !this.proc.stdin.destroyed) {
+        if (this.proc.stdin && !this.proc.stdin.destroyed && this.proc.stdin.writable && !this.proc.stdin.writableEnded) {
           this.proc.stdin.write(JSON.stringify({ type: 'exit' }) + '\n');
         }
         this.proc.kill();
@@ -453,6 +473,59 @@ export function warmLayaDaemon(): void {
 export { daemon as layaDaemonClient };
 
 /**
+ * Zero-token System 1 classifier for the 4-Layer Prebuilt Resource Stack.
+ */
+export function classifyResourceLayer(text: string): ResourceLayer {
+  const lower = (text || '').toLowerCase();
+  if (!lower) return 'none';
+
+  const layer3Markers = [
+    'three.js', 'threejs', 'three-stdlib', 'drei', 'webgl', 'webgpu',
+    'playcanvas', 'babylon', 'orbitcontrols', 'gltfloader', 'dracoloader',
+    '.glb', '3d ', ' 3d', 'pbr', 'anatomy model', 'molecular model'
+  ];
+  if (layer3Markers.some((m) => lower.includes(m))) return 'layer_3_3d_webgl';
+
+  const layer2Markers = [
+    'gdevelop', 'phaser', 'pixijs', 'pixi', 'matter.js', 'matter-js',
+    'planck.js', 'box2d', 'excalibur', '2d game', 'platformer',
+    'rigid-body', 'rigid body', "newton's cradle", 'inclined plane',
+    'pulley', 'sprite atlas', 'tilemap', 'particle emitter'
+  ];
+  if (layer2Markers.some((m) => lower.includes(m))) return 'layer_2_2d_game_physics';
+
+  const layer4Markers = [
+    'lottie', 'gsap', 'excalidraw', 'tldraw', 'kenney', 'keyframe',
+    'timeline-scrub', 'whiteboard', 'concept map', 'explainer',
+    'cell division', 'water cycle', 'engine stroke', 'isometric tile',
+    'diagram'
+  ];
+  if (layer4Markers.some((m) => lower.includes(m))) return 'layer_4_diagram_animation';
+
+  const layer1Markers = [
+    'phet', 'phetsims', 'circuitjs', 'jsxgraph', 'perseus', 'h5p',
+    'simulation', 'circuit', 'pendulum', 'projectile', 'laser',
+    'neuron', 'fraction', 'number line', 'vocational', 'ncvet',
+    'calculus', 'geometry', 'arithmetic quiz', 'branching scenario',
+    'flashcard'
+  ];
+  if (layer1Markers.some((m) => lower.includes(m))) return 'layer_1_sim';
+
+  return 'none';
+}
+
+function withResourceLayer(res: LayaClassification, text: string): LayaClassification {
+  const resourceLayer =
+    res.resourceLayer && res.resourceLayer !== 'none'
+      ? res.resourceLayer
+      : classifyResourceLayer(text);
+  const discoverNewPrebuiltFirst =
+    res.discoverNewPrebuiltFirst ??
+    (resourceLayer !== 'none' || res.taskType === 'coding' || res.taskType === 'design');
+  return { ...res, resourceLayer, discoverNewPrebuiltFirst };
+}
+
+/**
  * Classifies an incoming educational or system prompt using Laya's System 1 non-autoregressive engine.
  * Never throws — on any system error or timeout, falls back to a clean local heuristic.
  */
@@ -471,41 +544,43 @@ export async function classifyTaskWithLaya(
       isIndic: false,
       source: 'empty_fallback',
       latencyMs: 0,
+      resourceLayer: 'none',
+      discoverNewPrebuiltFirst: false,
     };
   }
 
   // 1. Check in-memory exact query LRU cache (<0.05ms)
   const cached = classificationCache.get(trimmed);
   if (cached && !options?.forceHeuristic) {
-    return {
+    return withResourceLayer({
       ...cached,
       latencyMs: Math.round((performance.now() - t0) * 100) / 100,
       source: 'lru_cache',
-    };
+    }, trimmed);
   }
 
   // 2. Instant regex pre-flight for Indic scripts (<0.1ms)
   if (DEVANAGARI_REGEX.test(trimmed)) {
-    const res: LayaClassification = {
+    const res = withResourceLayer({
       taskType: 'lle-indic',
       confidence: 0.99,
       script: 'devanagari',
       isIndic: true,
       source: 'fast_indic_regex',
       latencyMs: Math.round((performance.now() - t0) * 100) / 100,
-    };
+    }, trimmed);
     classificationCache.set(trimmed, res);
     return res;
   }
   if (OTHER_INDIC_REGEX.test(trimmed)) {
-    const res: LayaClassification = {
+    const res = withResourceLayer({
       taskType: 'lle-indic',
       confidence: 0.98,
       script: 'indic_regional',
       isIndic: true,
       source: 'fast_indic_regex',
       latencyMs: Math.round((performance.now() - t0) * 100) / 100,
-    };
+    }, trimmed);
     classificationCache.set(trimmed, res);
     return res;
   }
@@ -521,14 +596,14 @@ export async function classifyTaskWithLaya(
     lower.includes('multimodal vision') ||
     lower.includes('inspect chart')
   ) {
-    const res: LayaClassification = {
+    const res = withResourceLayer({
       taskType: 'vision',
       confidence: 0.95,
       script: 'latin',
       isIndic: false,
       source: 'multimodal_marker',
       latencyMs: Math.round((performance.now() - t0) * 100) / 100,
-    };
+    }, trimmed);
     classificationCache.set(trimmed, res);
     return res;
   }
@@ -536,14 +611,14 @@ export async function classifyTaskWithLaya(
   // 4. In-memory Curriculum Trie match (<0.1ms)
   const trieMatch = curriculumTrie.search(trimmed);
   if (trieMatch && options?.forceHeuristic) {
-    return {
+    return withResourceLayer({
       taskType: trieMatch.taskType,
       confidence: trieMatch.confidence,
       script: 'latin',
       isIndic: false,
       source: 'in_memory_heuristic',
       latencyMs: Math.round((performance.now() - t0) * 100) / 100,
-    };
+    }, trimmed);
   }
 
   // 5. Query resident daemon if not forced heuristic
@@ -551,7 +626,7 @@ export async function classifyTaskWithLaya(
     await daemon.ensureStarted();
     if (daemon.ready) {
       try {
-        const res = await daemon.classify(trimmed);
+        const res = withResourceLayer(await daemon.classify(trimmed), trimmed);
         classificationCache.set(trimmed, res);
         return res;
       } catch {
@@ -562,14 +637,14 @@ export async function classifyTaskWithLaya(
 
   // 6. Curriculum Trie or Heuristic fallback
   const fallbackType = trieMatch ? trieMatch.taskType : resolveHeuristicFallback(lower);
-  const fallbackRes: LayaClassification = {
+  const fallbackRes = withResourceLayer({
     taskType: fallbackType,
     confidence: trieMatch?.confidence ?? 0.75,
     script: 'latin',
     isIndic: false,
     source: 'in_memory_heuristic',
     latencyMs: Math.round((performance.now() - t0) * 100) / 100,
-  };
+  }, trimmed);
   classificationCache.set(trimmed, fallbackRes);
   return fallbackRes;
 }

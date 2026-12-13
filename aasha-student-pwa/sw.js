@@ -62,6 +62,37 @@ export const CERTIFIED_CHAPTER_BUNDLES = [
   "/chapters/Magnetic_Effects_Of_Electric_Current_Class10_Gamified_v5.html"
 ];
 
+export const K12_HITL_ARENA_ROUTES = [
+  "/hitl-arena/NCERT-G01-MATH-COUNT",
+  "/hitl-arena/NCERT-G02-MATH-PATTERNS",
+  "/hitl-arena/NCERT-G03-MATH-FAIR-SHARE",
+  "/hitl-arena/NCERT-G04-MATH-FRACTIONS",
+  "/hitl-arena/NCERT-G05-MATH-AREA-BOUNDARY",
+  "/hitl-arena/NCERT-G06-MATH-FRACTIONS",
+  "/hitl-arena/NCERT-G07-SCI-ELECTRIC",
+  "/hitl-arena/NCERT-G08-MATH-COMPARING-QUANTITIES",
+  "/hitl-arena/NCERT-G09-BIO-HEART-3D",
+  "/hitl-arena/NCERT-G10-SCI-ELECTRICITY",
+  "/hitl-arena/NCERT-G11-CHEM-BONDING",
+  "/hitl-arena/NCERT-G12-PHY-ELECTROSTATICS",
+  "/hitl-arena/NCERT-G06-SCI-MAGNETS",
+  "/hitl-arena/NCERT-G08-SCI-FORCE-PRESSURE",
+  "/hitl-arena/NCERT-G09-MATH-LINEAR-EQ",
+  "/hitl-arena/NCERT-G10-MATH-QUADRATICS",
+  "/hitl-arena/NCERT-G11-PHY-KINEMATICS",
+  "/hitl-arena/NCERT-G11-MATH-TRIGONOMETRY",
+  "/hitl-arena/NCERT-G12-MATH-CALCULUS",
+  "/hitl-arena/NCERT-G12-CS-ALGORITHMS",
+  "/hitl-arena/NCERT-G08-GEO-RESOURCES",
+  "/hitl-arena/NCERT-G09-ECON-PALAMPUR",
+  "/hitl-arena/NCERT-G10-CHEM-ACIDS-BASES",
+  "/hitl-arena/NCERT-G10-BIO-HEREDITY",
+  "/hitl-arena/NCERT-G01-HIN-VARNAMALA",
+  "/hitl-arena/NCERT-G03-EVS-WATER",
+  "/hitl-arena/NCERT-G04-MATH-MULTIPLICATION",
+  "/hitl-arena/NCERT-G05-EVS-PLANTS"
+];
+
 export const PRECACHE_ASSETS = [
   "/",
   "/index.html",
@@ -69,12 +100,52 @@ export const PRECACHE_ASSETS = [
   "/src/app.js",
   "/src/rewards.js",
   "/src/sync.js",
+  "/src/features/seva_certificate.js",
+  "/src/features/studio_compiler.js",
+  "/src/features/hitl_queue.js",
+  "/src/features/resilience_queues.js",
+  "/src/features/field_rollout.js",
+  "/src/features/cold_boot_release.js",
+  "/src/features/solar_og_hachi.js",
+  "/src/features/attendance_dignity.js",
+  "/src/features/weekly_sw_cache.js",
+  "/src/features/peer_voice_qr.js",
+  "/src/features/verified_modules_hub.js",
   "/teas_content.db.gz",
   "/api/catalogue/teas-sqlite-manifest",
   "/api/catalogue/learn-arena-modules",
+  "/api/k12-curriculum",
+  "/api/k12-curriculum/stats",
+  "/api/k12-curriculum/teas-telemetry/export-pack",
+  "/api/k12-curriculum/teas-telemetry/low-mastery",
+  "/api/k12-curriculum/remediation-worksheets",
+  "/api/hitl-arena/reviews",
+  "/api/studio/pdf-compile-jobs",
+  "/api/student/custom-pdf-mastery/export-pack",
+  "/api/sync/export-custom-pdf-cohort-pack",
+  "/api/studio/lan-pack-shares",
+  "/api/studio/batch-benchmarks",
+  "/api/student/stu_local_01/seva-certificate",
+  "/api/verified-modules",
+  "/api/platform/3plane-status",
+  ...K12_HITL_ARENA_ROUTES,
   ...CERTIFIED_CHAPTER_BUNDLES,
   ...LEARN_ARENA_26_BUNDLES
 ];
+
+export const NETWORK_FIRST_API_PATHS = [
+  "/api/verified-modules",
+  "/api/platform/3plane-status",
+];
+
+export function isNetworkFirstApiRequest(url = "") {
+  try {
+    const pathname = new URL(String(url), "http://localhost").pathname;
+    return NETWORK_FIRST_API_PATHS.includes(pathname);
+  } catch (_err) {
+    return false;
+  }
+}
 
 if (typeof self !== "undefined" && typeof self.addEventListener === "function") {
   self.addEventListener("install", (event) => {
@@ -94,6 +165,20 @@ if (typeof self !== "undefined" && typeof self.addEventListener === "function") 
   self.addEventListener("fetch", (event) => {
     const req = event.request;
     if (req.method !== "GET") return;
+    if (isNetworkFirstApiRequest(req.url)) {
+      event.respondWith(
+        fetch(req)
+          .then((res) => {
+            if (res && res.status === 200) {
+              const clone = res.clone();
+              caches.open(CACHE_VERSION).then((cache) => cache.put(req, clone));
+            }
+            return res;
+          })
+          .catch(() => caches.match(req))
+      );
+      return;
+    }
     event.respondWith(
       caches.match(req).then((cached) => {
         const networkFetch = fetch(req)

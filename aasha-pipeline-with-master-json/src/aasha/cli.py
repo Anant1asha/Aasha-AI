@@ -17,6 +17,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 import sys
 import time
@@ -46,31 +47,55 @@ def run_single(args, config: Config) -> int:
         print(f"Error: PDF not found: {pdf_path}")
         return 1
 
-    print(f"Creating job for: {pdf_path.name}")
+    provider = "offline" if getattr(args, "offline", False) else args.provider
+    json_events = bool(getattr(args, "json_events", False))
+
+    if not json_events:
+        print(f"Creating job for: {pdf_path.name}")
     job_id = orch.create_job(
         pdf_path=pdf_path,
         subject=args.subject,
         grade=args.grade,
-        provider=args.provider,
+        provider=provider,
         mode=getattr(args, "mode", "v5-engine"),
     )
-    print(f"Job ID: {job_id}")
+    if not json_events:
+        print(f"Job ID: {job_id}")
 
     from_stage = args.from_stage if hasattr(args, "from_stage") and args.from_stage else None
 
-    stage_labels = {
-        "ingest": "Ingesting PDF", "analyze": "Analyzing content",
-        "design": "Designing learning", "assess": "Generating assessments",
-        "lle": "Generating LLE", "assemble": "Assembling HTML", "learn_arena": "Compiling Aasha Learn & Arena",
-        "qa": "Running QA", "output": "Writing output",
-    }
-
     def log_callback(msg: str):
-        print(f"  {msg}")
+        if json_events:
+            print(json.dumps({"event": "log", "job_id": job_id, "message": msg}), flush=True)
+        else:
+            print(f"  {msg}")
 
     start_time = time.time()
     job = orch.run_pipeline(job_id, from_stage=from_stage, log_callback=log_callback)
     duration = time.time() - start_time
+
+    if json_events:
+        html_path = job.outputs.get("html", "")
+        learn_path = job.outputs.get("learn_html", "")
+        arena_path = job.outputs.get("arena_html", "")
+        print(
+            json.dumps(
+                {
+                    "event": "result",
+                    "job_id": job_id,
+                    "status": job.status,
+                    "duration_s": round(duration, 3),
+                    "cost_usd": float(job.cost_usd),
+                    "html_path": html_path or arena_path or learn_path,
+                    "learn_html": learn_path,
+                    "arena_html": arena_path,
+                    "error_stage": job.error_stage,
+                    "error_message": job.error_message,
+                }
+            ),
+            flush=True,
+        )
+        return 0 if job.status == "completed" else 1
 
     print()
     print(f"Status: {'PASS' if job.status == 'completed' else 'FAIL'}")
@@ -181,6 +206,8 @@ Examples:
     parser.add_argument("--subject", default="math", help="Subject (math, science, english, evs)")
     parser.add_argument("--grade", type=int, default=4, help="Grade level (3-8)")
     parser.add_argument("--provider", default="openai", help="LLM provider (offline, openai, gemini, anthropic)")
+    parser.add_argument("--offline", action="store_true", help="Run deterministic Tier-0 offline pipeline (shorthand for --provider offline)")
+    parser.add_argument("--json-events", action="store_true", help="Emit newline-delimited JSON status/result events to stdout")
     parser.add_argument("--mode", default="v5-engine", choices=["v5-engine", "full-synthesis", "learn-arena"], help="Compilation mode: v5-engine, full-synthesis, or learn-arena (dual Aasha Learn + Arena)")
     parser.add_argument("--from-stage", dest="from_stage", help="Resume from stage (ingest, analyze, design, assess, lle, assemble, qa, output)")
     parser.add_argument("--web", action="store_true", help="Start the web UI")

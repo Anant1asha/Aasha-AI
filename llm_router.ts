@@ -182,16 +182,16 @@ const ROUTING_CHAINS: Record<TaskType, ProviderId[]> = {
 // Model overrides: specific task type + provider combinations
 const MODEL_OVERRIDES: Partial<Record<TaskType, Partial<Record<ProviderId, string>>>> = {
   'lle-indic': {
-    openrouter: 'google/gemini-2.0-flash-exp:free',
-    openrouter2: 'meta-llama/llama-3.1-8b-instruct:free',
+    openrouter: 'nvidia/nemotron-3.5-lightning:free',
+    openrouter2: 'nvidia/nemotron-3.5-super-vl:free',
     openrouter3: 'nvidia/nemotron-3.5-lightning:free',
     gemini1: 'gemini-3.6-flash',
     gemini2: 'gemini-3.6-flash',
   },
   vision: {
-    openrouter:  'google/gemini-2.0-flash-exp:free',
+    openrouter:  'nvidia/nemotron-3.5-super-vl:free',
     openrouter2: 'nvidia/nemotron-3.5-super-vl:free',
-    openrouter3: 'google/gemini-2.0-flash-exp:free',
+    openrouter3: 'nvidia/nemotron-3.5-lightning:free',
     gemini1:     'gemini-2.0-flash',
     gemini2:     'gemini-2.0-flash',
   },
@@ -450,7 +450,7 @@ async function callOpenRouter(model: string, messages: LLMMessage[], key: string
   if (!key) throw new Error('OpenRouter API key is not set.');
 
   const candidateModels = (model === 'openrouter/free')
-    ? ['openrouter/free', 'nvidia/nemotron-3.5-lightning:free', 'meta-llama/llama-3.1-8b-instruct:free', 'google/gemini-2.0-flash-exp:free']
+    ? ['openrouter/free', 'nvidia/nemotron-3.5-lightning:free', 'nvidia/nemotron-3.5-super-vl:free', 'google/gemma-4-31b-it:free']
     : [model, 'openrouter/free', 'nvidia/nemotron-3.5-lightning:free'];
 
   let lastError: Error | null = null;

@@ -1,6 +1,7 @@
 # Dependencies
 node_modules/
 package-lock.json
+!server/package-lock.json
 
 # Python
 __pycache__/

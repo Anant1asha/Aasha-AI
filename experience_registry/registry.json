@@ -1,6 +1,286 @@
 {
-  "version": "1.0.0",
-  "last_updated": "2026-11-22T18:21:59.003229+00:00",
+  "version": "1.1.0",
+  "last_updated": "2026-12-08T21:28:55.297799+00:00",
+  "discovery_policy": {
+    "always_discover_before_build": true,
+    "grow_on_every_build": true,
+    "never_default_to_existing_only": true,
+    "llm_provider_policy": "openrouter_or_9router_only_no_gemini",
+    "max_bundle_bytes": 20971520
+  },
+  "resource_layers": {
+    "layer_1_sim": {
+      "name": "Science, Math & Vocational Simulation Repositories (Clone & Adapt First)",
+      "growing_catalog": true,
+      "repositories": [
+        {
+          "id": "L1-PHET",
+          "name": "PhET Interactive Simulations",
+          "repo": "https://github.com/phetsims",
+          "license": "GPL-3.0 / MIT",
+          "isolation": "CLEANROOM_EXTRACT_OR_CHIPPER_OFFLINE_HTML",
+          "offline_hook": "chipper standalone *_adapted-from-phet.html via file:// with babel multilingual bundles",
+          "modules": [
+            "neuron",
+            "lasers",
+            "circuit-construction-kit-dc",
+            "projectile-motion",
+            "fractions-intro",
+            "scenery",
+            "dot",
+            "axon",
+            "babel"
+          ]
+        },
+        {
+          "id": "L1-H5P",
+          "name": "H5P Interactive Widgets",
+          "repo": "https://github.com/h5p",
+          "license": "MIT",
+          "isolation": "PERMISSIVE_WRAP",
+          "modules": [
+            "interactive-video",
+            "drag-and-drop",
+            "image-hotspots",
+            "branching-scenario",
+            "course-presentation",
+            "arithmetic-quiz",
+            "flashcards"
+          ]
+        },
+        {
+          "id": "L1-CIRCUITJS1",
+          "name": "Paul Falstad CircuitJS1",
+          "repo": "https://github.com/pfalstad/circuitjs1",
+          "license": "GPL-2.0",
+          "isolation": "CLEANROOM_EXTRACT_ONLY",
+          "modules": [
+            "analog-digital-circuits",
+            "ncvet-electronics-presets"
+          ]
+        },
+        {
+          "id": "L1-JSXGRAPH",
+          "name": "JSXGraph",
+          "repo": "https://github.com/jsxgraph/jsxgraph",
+          "license": "LGPL / MIT",
+          "isolation": "PERMISSIVE_WRAP",
+          "modules": [
+            "euclidean-geometry",
+            "calculus-graphing"
+          ]
+        },
+        {
+          "id": "L1-PERSEUS",
+          "name": "Khan Perseus",
+          "repo": "https://github.com/Khan/perseus",
+          "license": "MIT",
+          "isolation": "PERMISSIVE_WRAP",
+          "modules": [
+            "number-lines",
+            "fraction-widgets",
+            "step-by-step-math"
+          ]
+        }
+      ]
+    },
+    "layer_2_2d_game_physics": {
+      "name": "2D Game Builders & Physics Engines (Lightweight, Single-File Friendly)",
+      "growing_catalog": true,
+      "repositories": [
+        {
+          "id": "L2-GDEVELOP",
+          "name": "GDevelop",
+          "repo": "https://github.com/4ian/GDevelop",
+          "license": "MIT",
+          "isolation": "PERMISSIVE_WRAP",
+          "modules": [
+            "platformer",
+            "top-down-physics",
+            "drag-and-drop",
+            "pathfinding",
+            "tweening",
+            "cc0-templates"
+          ]
+        },
+        {
+          "id": "L2-PHASER",
+          "name": "Phaser",
+          "repo": "https://github.com/phaserjs/phaser",
+          "license": "MIT",
+          "isolation": "PERMISSIVE_WRAP",
+          "modules": [
+            "arcade-physics",
+            "matter-physics",
+            "particle-emitters",
+            "sprite-atlases",
+            "tilemaps"
+          ]
+        },
+        {
+          "id": "L2-PIXIJS",
+          "name": "PixiJS",
+          "repo": "https://github.com/pixijs/pixijs",
+          "license": "MIT",
+          "isolation": "PERMISSIVE_WRAP",
+          "modules": [
+            "webgl-2d",
+            "canvas2d-fallback",
+            "sprites-shaders"
+          ]
+        },
+        {
+          "id": "L2-MATTERJS",
+          "name": "Matter.js",
+          "repo": "https://github.com/liabru/matter-js",
+          "license": "MIT",
+          "isolation": "PERMISSIVE_WRAP",
+          "modules": [
+            "rigid-body",
+            "springs",
+            "pendulums",
+            "newtons-cradle",
+            "inclined-planes",
+            "pulleys"
+          ]
+        },
+        {
+          "id": "L2-PLANCKJS",
+          "name": "Planck.js",
+          "repo": "https://github.com/piqnt/planck.js",
+          "license": "MIT",
+          "isolation": "PERMISSIVE_WRAP",
+          "modules": [
+            "box2d-mechanics",
+            "constraints"
+          ]
+        },
+        {
+          "id": "L2-EXCALIBUR",
+          "name": "Excalibur.js",
+          "repo": "https://github.com/excaliburjs/Excalibur",
+          "license": "BSD-2-Clause",
+          "isolation": "PERMISSIVE_WRAP",
+          "modules": [
+            "ts-2d-engine",
+            "collision-solvers",
+            "camera-scene-management"
+          ]
+        }
+      ]
+    },
+    "layer_3_3d_webgl": {
+      "name": "3D WebGL & Visual Scene Engines",
+      "growing_catalog": true,
+      "repositories": [
+        {
+          "id": "L3-THREEJS",
+          "name": "Three.js + Three-stdlib",
+          "repo": "https://github.com/mrdoob/three.js",
+          "extras_repo": "https://github.com/pmndrs/three-stdlib",
+          "license": "MIT",
+          "isolation": "PERMISSIVE_WRAP",
+          "modules": [
+            "OrbitControls",
+            "GLTFLoader",
+            "DracoLoader",
+            "examples/jsm",
+            "AashaAssetVaultPacker"
+          ]
+        },
+        {
+          "id": "L3-PLAYCANVAS",
+          "name": "PlayCanvas Engine",
+          "repo": "https://github.com/playcanvas/engine",
+          "license": "MIT",
+          "isolation": "PERMISSIVE_WRAP",
+          "modules": [
+            "webgl2-webgpu",
+            "pbr-materials",
+            "spatial-audio",
+            "mobile-webview-opt"
+          ]
+        },
+        {
+          "id": "L3-BABYLONJS",
+          "name": "Babylon.js",
+          "repo": "https://github.com/BabylonJS/Babylon.js",
+          "license": "Apache-2.0",
+          "isolation": "PERMISSIVE_WRAP",
+          "modules": [
+            "webgl2-webgpu",
+            "pbr-materials",
+            "rigid-body-physics",
+            "spatial-audio"
+          ]
+        }
+      ]
+    },
+    "layer_4_diagram_animation": {
+      "name": "Visual & Interactive Diagram/Animation Makers",
+      "growing_catalog": true,
+      "repositories": [
+        {
+          "id": "L4-LOTTIE",
+          "name": "Lottie-Web",
+          "repo": "https://github.com/airbnb/lottie-web",
+          "license": "MIT",
+          "isolation": "PERMISSIVE_WRAP",
+          "modules": [
+            "keyframe-vector-animations",
+            "timeline-scrubbed-explainers"
+          ]
+        },
+        {
+          "id": "L4-GSAP",
+          "name": "GSAP",
+          "repo": "https://github.com/greensock/GSAP",
+          "license": "Standard No-Charge (verify commercial/bundle terms)",
+          "isolation": "LICENSE_REVIEW_BEFORE_BUNDLE",
+          "modules": [
+            "timeline-scrubbing",
+            "step-by-step-explainers"
+          ]
+        },
+        {
+          "id": "L4-EXCALIDRAW",
+          "name": "Excalidraw",
+          "repo": "https://github.com/excalidraw/excalidraw",
+          "license": "MIT",
+          "isolation": "PERMISSIVE_WRAP",
+          "modules": [
+            "infinite-canvas-whiteboard",
+            "shape-diagram-libraries"
+          ]
+        },
+        {
+          "id": "L4-TLDRAW",
+          "name": "tldraw",
+          "repo": "https://github.com/tldraw/tldraw",
+          "license": "tldraw License (verify before commercial/bundle)",
+          "isolation": "LICENSE_REVIEW_BEFORE_BUNDLE",
+          "modules": [
+            "infinite-canvas-whiteboard",
+            "concept-mapping"
+          ]
+        },
+        {
+          "id": "L4-KENNEY",
+          "name": "Kenney.nl Open Game Assets",
+          "repo": "https://kenney.nl/assets",
+          "license": "CC0",
+          "isolation": "LOCAL_ASSET_VAULT_CC0",
+          "modules": [
+            "2d-sprites",
+            "ui-buttons",
+            "isometric-tiles",
+            "3d-glb-models",
+            "sound-effects"
+          ]
+        }
+      ]
+    }
+  },
   "foundations": [
     {
       "id": "F01",
@@ -3399,8 +3679,8 @@
       "file": "NCERT-G06-MATH-CH07-FRACTIONS_Interactive_v5.html",
       "avr_mechanic": "AVR-P301",
       "curriculum": "NCERT",
-      "size_bytes": 109832,
-      "sha256": "bf57dc028bb445ea327e8d59a840f37ab3d1724c8d214b12a534303cd5ecac0f",
+      "size_bytes": 101922,
+      "sha256": "943779683743b1d0393fccbd9c14e60d9d5a1b1fb13e80fee3459a1ad159ace4",
       "qa_passed": true,
       "checks_passed": 32,
       "checks_total": 32
@@ -3411,8 +3691,8 @@
       "file": "NCERT-G07-MATH-CH11-PERIMETER-AREA_Interactive_v5.html",
       "avr_mechanic": "AVR-P303",
       "curriculum": "NCERT",
-      "size_bytes": 109958,
-      "sha256": "d13187fb13a4744117115a1fdcb651d4ec8290bc0f64a83565b92175414f2407",
+      "size_bytes": 102048,
+      "sha256": "5b3eacec206ca3b4d69239a64443fbeddbaf21df9f9f4bd368001a768be2808f",
       "qa_passed": true,
       "checks_passed": 32,
       "checks_total": 32
@@ -3423,8 +3703,8 @@
       "file": "NCERT-G08-MATH-CH08-COMPARING-QUANTITIES_Interactive_v5.html",
       "avr_mechanic": "AVR-P320",
       "curriculum": "NCERT",
-      "size_bytes": 108633,
-      "sha256": "bcc8a2c8ee33ac7bc6db2dc2e0637e66aad4379a5f2780f5d223e4ee28ffc18a",
+      "size_bytes": 101905,
+      "sha256": "68ac56d84be23b6359191fe8d5b40e19962b6d957f524dd05b5242cf2d2e595e",
       "qa_passed": true,
       "checks_passed": 32,
       "checks_total": 32
@@ -3435,8 +3715,8 @@
       "file": "NCERT-G09-SCI-CH08-FORCE-MOTION_Interactive_v5.html",
       "avr_mechanic": "AVR-P319",
       "curriculum": "NCERT",
-      "size_bytes": 108673,
-      "sha256": "f258bc9201e98b3eb0d1705f19925c1ae0b49790203e51c96b7503591d4aeaac",
+      "size_bytes": 101945,
+      "sha256": "2cd8bd92f9ab76ee1cf7c7ecfa1989d19217109805ac4e335017862d2c1924fd",
       "qa_passed": true,
       "checks_passed": 32,
       "checks_total": 32
@@ -3447,8 +3727,8 @@
       "file": "NCERT-G09-SCI-CH10-WORK-ENERGY_Interactive_v5.html",
       "avr_mechanic": "AVR-P317",
       "curriculum": "NCERT",
-      "size_bytes": 108706,
-      "sha256": "2480c51673271643ebbdf32471191c8dac88d687389448b2c182ee8fcddd177d",
+      "size_bytes": 101978,
+      "sha256": "0d1d8ea5d324bb8465333642e95de83affe111e7e3062f79cf2fedd8d8e1c22a",
       "qa_passed": true,
       "checks_passed": 32,
       "checks_total": 32
@@ -3459,8 +3739,8 @@
       "file": "NCERT-G10-MATH-CH02-POLYNOMIALS_Interactive_v5.html",
       "avr_mechanic": "AVR-P309",
       "curriculum": "NCERT",
-      "size_bytes": 108514,
-      "sha256": "327616ba36f05144af6927c39bdb6313c705cd4075399a27fe71f52efdabdfad",
+      "size_bytes": 101786,
+      "sha256": "f7553e1bcac6a60891e6d73a52a750826e09b6c261fc2e12c3477e8706844365",
       "qa_passed": true,
       "checks_passed": 32,
       "checks_total": 32
@@ -3471,8 +3751,8 @@
       "file": "NCERT-G10-SCI-CH06-LIFE-PROCESSES-PHOTOSYNTHESIS_Interactive_v5.html",
       "avr_mechanic": "AVR-P305",
       "curriculum": "NCERT",
-      "size_bytes": 109052,
-      "sha256": "d53046b4d66e6575a2714977580721728d90d6578ed3f285159577a1ac60adec",
+      "size_bytes": 102324,
+      "sha256": "7fcebc5d42d35d57d3292c58f710dec149d531319d9a5563de37ee28f1d3727d",
       "qa_passed": true,
       "checks_passed": 32,
       "checks_total": 32
@@ -3483,8 +3763,8 @@
       "file": "NCERT-G10-SCI-CH12-ELECTRICITY-OHMS-LAW_Interactive_v5.html",
       "avr_mechanic": "AVR-P314",
       "curriculum": "NCERT",
-      "size_bytes": 108950,
-      "sha256": "e15180b2c6302a13fd2ce4dcbdbd218e1af62af6c44307a3f80cd04836fece7a",
+      "size_bytes": 102222,
+      "sha256": "55af7966e61d03667e216558fb66aa1edf449489f9ee65e3849b81ede34f5535",
       "qa_passed": true,
       "checks_passed": 32,
       "checks_total": 32
@@ -3495,8 +3775,8 @@
       "file": "NCVET-PSSCIVE-L3-IT-DIGITAL-VILLAGE-LEDGER_Interactive_v5.html",
       "avr_mechanic": "AVR-P315",
       "curriculum": "NCVET/PSSCIVE",
-      "size_bytes": 108833,
-      "sha256": "0b45ab441aa0ec74ea729278b03867b6a499a6e42dc9a4d870cb28a15baaf9d4",
+      "size_bytes": 102105,
+      "sha256": "e28c9533096950a73497524d969ee310d6a406a67697f7507729d5654ad3e70f",
       "qa_passed": true,
       "checks_passed": 32,
       "checks_total": 32
@@ -3507,8 +3787,8 @@
       "file": "NCVET-PSSCIVE-L4-AGRI-PRECISION-DRIP-JAL-SEVA_Interactive_v5.html",
       "avr_mechanic": "AVR-P316",
       "curriculum": "NCVET/PSSCIVE",
-      "size_bytes": 109933,
-      "sha256": "f68256d516939699ac5917a6d9aa72e2298304a33d0bdb5b6f81af8f9ddfb000",
+      "size_bytes": 102023,
+      "sha256": "989d70da5cfd6d1774d65740304de69c48f10547051bc4d34d23e3187b6c17b6",
       "qa_passed": true,
       "checks_passed": 32,
       "checks_total": 32
@@ -3519,8 +3799,8 @@
       "file": "NCVET_PSSCIVE_L3_IT_DataEntry_v5.html",
       "avr_mechanic": "AVR-P315",
       "curriculum": "NCVET/PSSCIVE",
-      "size_bytes": 109867,
-      "sha256": "757b28b153a7b7defcbdd9519d0e5b4e89e07497a0bd023964ea54586a2c5662",
+      "size_bytes": 101957,
+      "sha256": "73dab73f1ca1f557fea4132097cb2c75232f709e6f7c2b74202c156004040127",
       "qa_passed": true,
       "checks_passed": 32,
       "checks_total": 32
@@ -3531,8 +3811,8 @@
       "file": "NCVET_PSSCIVE_L4_Agri_SolarDrip_v5.html",
       "avr_mechanic": "AVR-P316",
       "curriculum": "NCVET/PSSCIVE",
-      "size_bytes": 109751,
-      "sha256": "b64c35c0d0aca2e6f757618631310fe5c21c7b0ce3a782c05e40bfcfcd618025",
+      "size_bytes": 101841,
+      "sha256": "7c533fc91c958be4ed18f7c2a91707a36541c6ea10c4cfcee86f4d64cfbfe370",
       "qa_passed": true,
       "checks_passed": 32,
       "checks_total": 32
@@ -3543,8 +3823,8 @@
       "file": "NCVET_PSSCIVE_L4_Food_SolarDehydrator_v5.html",
       "avr_mechanic": "AVR-P320",
       "curriculum": "NCVET/PSSCIVE",
-      "size_bytes": 109724,
-      "sha256": "7b312c2a117e1375d268defe706798a7be1f64bfee2c99c99ff9feaaaeb1bf54",
+      "size_bytes": 101814,
+      "sha256": "60cf5f99e0bb007d536492527a9bcbbb795838446d343cb626f73ca90049755d",
       "qa_passed": true,
       "checks_passed": 32,
       "checks_total": 32
@@ -3732,5 +4012,2796 @@
         "path": "raw_source_vault/gpl_isolated/sugarizer"
       }
     }
+  },
+  "personal_prototype_baselines": {
+    "ingested_at": "2026-12-07T07:12:44.600Z",
+    "source_dirs": [
+      "H:\\My Drive\\HTML prototype learning"
+    ],
+    "summary": {
+      "total": 163,
+      "with_wordpanel": 124,
+      "with_tts": 93,
+      "with_canvas": 106,
+      "phet_standalone": 3,
+      "layer_1_sim": 8,
+      "layer_2_2d_game_physics": 106,
+      "layer_3_3d_webgl": 0,
+      "layer_4_diagram_animation": 0,
+      "none": 49
+    },
+    "items": [
+      {
+        "id": "PROTO-001",
+        "name": "Aasha Number Quest — Playing with Numbers (Class 6) (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha Number Quest — Playing with Numbers (Class 6) (1).html",
+        "sha256": "3c46affe644a9f040eeffb314f99ff249e4c3578d9b6257ac6e3a64a1ee5cecc",
+        "size_bytes": 77117,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-002",
+        "name": "Aasha Number Quest — Playing with Numbers (Class 6)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha Number Quest — Playing with Numbers (Class 6).html",
+        "sha256": "3c46affe644a9f040eeffb314f99ff249e4c3578d9b6257ac6e3a64a1ee5cecc",
+        "size_bytes": 77117,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-003",
+        "name": "Aasha_Cricket_Challenge",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Cricket_Challenge.html",
+        "sha256": "8a3fb4798646886154824e7da407d6bccdb2c6a5eca54afefa79c8d70462430c",
+        "size_bytes": 209315,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Cricket",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-004",
+        "name": "AASHA_Exponent_Powers_Experience_Engine_v1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\AASHA_Exponent_Powers_Experience_Engine_v1.html",
+        "sha256": "638a7a3a13a6920b6ec59170e9424d08f4873cb4a46ca82d2cf109215243a54a",
+        "size_bytes": 20863,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-005",
+        "name": "AASHA_Exponent_Powers_Experience_Engine_v2_Phet_LLE_FIXED",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\AASHA_Exponent_Powers_Experience_Engine_v2_Phet_LLE_FIXED.html",
+        "sha256": "9bbaafcf2983baf7535233cfb5d970e98fdbfa3e4d304b90055636d9b56254c9",
+        "size_bytes": 27397,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_1_sim",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-006",
+        "name": "AASHA_Exponent_Powers_Experience_Engine_v2_Phet_LLE",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\AASHA_Exponent_Powers_Experience_Engine_v2_Phet_LLE.html",
+        "sha256": "ff16959e44fccf13079930698eb895b91fad4dd85fca3945d28d9d4b8405de9e",
+        "size_bytes": 27389,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_1_sim",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-007",
+        "name": "Aasha_Exponents_Powers_Transformed_v2",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Exponents_Powers_Transformed_v2.html",
+        "sha256": "c2cda37d77666d09b35e3b05e917362ad64cec172ed692ca8eecb4f5c319d98d",
+        "size_bytes": 25224,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-008",
+        "name": "Aasha_Fractions_v6_Complete-1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Fractions_v6_Complete-1.html",
+        "sha256": "d208c962d69c2072c36a274e0d3519496ceb41621c03b7d8a552ebd0ca5c3980",
+        "size_bytes": 129374,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-009",
+        "name": "Aasha_Fractions_v6",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Fractions_v6.html",
+        "sha256": "da9ac7ba093a73e3ffcc4ea3dd4e5b61757610ea8257a50e4de424dd80cca117",
+        "size_bytes": 41568,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_1_sim",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-010",
+        "name": "Aasha_Fractions_v7",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Fractions_v7.html",
+        "sha256": "0168e96c8595f95a1621b17872768f8f10b07d2637779369b223318711bb6625",
+        "size_bytes": 6654448,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_1_sim",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-011",
+        "name": "Aasha_Fractions_v8",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Fractions_v8.html",
+        "sha256": "8d4feae91d9e4277ccadbdc133e27a5ad891217b37430913284496def045a4e6",
+        "size_bytes": 6654514,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_1_sim",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-012",
+        "name": "Aasha_Hero_Run (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Hero_Run (1).html",
+        "sha256": "63fc5b31356d9d78ae3b3930b8f486a45d4a7ad0ee62a19a1a9364bf5bd5b87e",
+        "size_bytes": 179454,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-013",
+        "name": "Aasha_Hero_Run",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Hero_Run.html",
+        "sha256": "63fc5b31356d9d78ae3b3930b8f486a45d4a7ad0ee62a19a1a9364bf5bd5b87e",
+        "size_bytes": 179454,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-014",
+        "name": "Aasha_History_Ch1_Final_Stable",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_History_Ch1_Final_Stable.html",
+        "sha256": "2876bcd1a7ea330062841bbe115c1bc6b03bd52dba57351b2cc518b5852aa6df",
+        "size_bytes": 124451,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-015",
+        "name": "Aasha_Money_and_Banking_Cricket",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Money_and_Banking_Cricket.html",
+        "sha256": "fea56b270fe8a14f39df55ab97cdd192281fb122031e7767f1525c71d345251d",
+        "size_bytes": 219070,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Cricket",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-016",
+        "name": "Aasha_Money_and_Banking_Learning (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Money_and_Banking_Learning (1).html",
+        "sha256": "88e147e825ebbd61376cc40801fe9e84b4cfac94fce7e6ac3de040eaf1e3e797",
+        "size_bytes": 242917,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-017",
+        "name": "Aasha_Money_and_Banking_Learning",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Money_and_Banking_Learning.html",
+        "sha256": "88e147e825ebbd61376cc40801fe9e84b4cfac94fce7e6ac3de040eaf1e3e797",
+        "size_bytes": 242917,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-018",
+        "name": "Aasha_MSAccess_Class8_Interactive_v2",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_MSAccess_Class8_Interactive_v2.html",
+        "sha256": "a86511352320b7d5a0d3cd19aeef6d54b854f0c3ddb111045413114c194e9fdd",
+        "size_bytes": 155278,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-019",
+        "name": "Aasha_MSAccess_Class8_Interactive_v3",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_MSAccess_Class8_Interactive_v3.html",
+        "sha256": "860a442e8b3737927ac85bf5c357c250d42cf9ee1c99e051e66ab073ab1d8b0f",
+        "size_bytes": 214481,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-020",
+        "name": "Aasha_Number_Play_Power_Play_Transformed_v1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Number_Play_Power_Play_Transformed_v1.html",
+        "sha256": "f5d5fd07f78a4e3bf9cf91371044d0e53c2ce202e8a2d2dc474ece113684aba8",
+        "size_bytes": 97759,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-021",
+        "name": "AASHA_Partnership_Lab_Class12 (2)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\AASHA_Partnership_Lab_Class12 (2).html",
+        "sha256": "9231649e462db4e5a86df1535011ebaabf17a259ac4a713f59eb93ec4296c2a1",
+        "size_bytes": 245708,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-022",
+        "name": "AASHA_Partnership_Lab_Class12",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\AASHA_Partnership_Lab_Class12.html",
+        "sha256": "bc9f7b7bd47633ea1a11a8884598f946e1607a5fb3502b63f4fa8aff76ee8f06",
+        "size_bytes": 170657,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-023",
+        "name": "Aasha_Perimeter_and_Area_Interactive_v1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Perimeter_and_Area_Interactive_v1.html",
+        "sha256": "5f9b75a1905374aac32ed3add46d62adc74083d783b7e869dcb8b48bd444a976",
+        "size_bytes": 108838,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-024",
+        "name": "AASHA_Power_of_Numbers_Class8",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\AASHA_Power_of_Numbers_Class8.html",
+        "sha256": "96134cbfe9759b9d2955b2b8df142c6194d668fa261446ec70e9ce0285b31bd7",
+        "size_bytes": 193856,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-025",
+        "name": "AASHA_Rational_Realm_GameDev_v2 (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\AASHA_Rational_Realm_GameDev_v2 (1).html",
+        "sha256": "fe366c55e3704e863d52f62e14e43b80e4877a37d3e7f96261b1545a43761c2d",
+        "size_bytes": 24120,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-026",
+        "name": "AASHA_Rational_Realm_GameDev_v2 (2)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\AASHA_Rational_Realm_GameDev_v2 (2).html",
+        "sha256": "fe366c55e3704e863d52f62e14e43b80e4877a37d3e7f96261b1545a43761c2d",
+        "size_bytes": 24120,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-027",
+        "name": "AASHA_Rational_Realm_GameDev_v2-1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\AASHA_Rational_Realm_GameDev_v2-1.html",
+        "sha256": "fe366c55e3704e863d52f62e14e43b80e4877a37d3e7f96261b1545a43761c2d",
+        "size_bytes": 24120,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-028",
+        "name": "AASHA_Rational_Realm_GameDev_v2",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\AASHA_Rational_Realm_GameDev_v2.html",
+        "sha256": "fe366c55e3704e863d52f62e14e43b80e4877a37d3e7f96261b1545a43761c2d",
+        "size_bytes": 24120,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-029",
+        "name": "Aasha_Republic_Eve_of_Independence_Game (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Republic_Eve_of_Independence_Game (1).html",
+        "sha256": "c95a52d9cb857479cb7a8190b9ff280584942e6128342cbe9a8577affcbb563f",
+        "size_bytes": 105376,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-030",
+        "name": "Aasha_Republic_Eve_of_Independence_Game",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Republic_Eve_of_Independence_Game.html",
+        "sha256": "c95a52d9cb857479cb7a8190b9ff280584942e6128342cbe9a8577affcbb563f",
+        "size_bytes": 105376,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-031",
+        "name": "Aasha_Republic_National_Income_Game (1) (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Republic_National_Income_Game (1) (1).html",
+        "sha256": "04e3fc0b3f6cc100709291eb9cb95b038857f3150b476d8fc748a55f4f53a7c0",
+        "size_bytes": 143848,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-032",
+        "name": "Aasha_Republic_National_Income_Game (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Republic_National_Income_Game (1).html",
+        "sha256": "04e3fc0b3f6cc100709291eb9cb95b038857f3150b476d8fc748a55f4f53a7c0",
+        "size_bytes": 143848,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-033",
+        "name": "Aasha_Republic_National_Income_Game (2) (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Republic_National_Income_Game (2) (1).html",
+        "sha256": "04e3fc0b3f6cc100709291eb9cb95b038857f3150b476d8fc748a55f4f53a7c0",
+        "size_bytes": 143848,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-034",
+        "name": "Aasha_Republic_National_Income_Game (2)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Republic_National_Income_Game (2).html",
+        "sha256": "04e3fc0b3f6cc100709291eb9cb95b038857f3150b476d8fc748a55f4f53a7c0",
+        "size_bytes": 143848,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-035",
+        "name": "Aasha_Republic_National_Income_Game (3)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Republic_National_Income_Game (3).html",
+        "sha256": "a796dd76c6aae4d873ef1be5c27ab2058e17fbb9a65e5a6bc4a0b455ff3580bc",
+        "size_bytes": 60040,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-036",
+        "name": "Aasha_Republic_National_Income_Game",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Republic_National_Income_Game.html",
+        "sha256": "a796dd76c6aae4d873ef1be5c27ab2058e17fbb9a65e5a6bc4a0b455ff3580bc",
+        "size_bytes": 60040,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-037",
+        "name": "Aasha_Sim_S1_Manipulate",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Aasha_Sim_S1_Manipulate.html",
+        "sha256": "83a9ca02fbeaef689724caade57b2ce0a1a6a58f8db41956fb3f4d8fc26ec260",
+        "size_bytes": 15638,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-038",
+        "name": "aasha_snakes_ladders-1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\aasha_snakes_ladders-1.html",
+        "sha256": "ca461e1e57782cd305f50102037b915fbb429bb16a896dcc66ab24f7bee7855f",
+        "size_bytes": 2991254,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-039",
+        "name": "aasha_snakes_ladders-2",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\aasha_snakes_ladders-2.html",
+        "sha256": "ca461e1e57782cd305f50102037b915fbb429bb16a896dcc66ab24f7bee7855f",
+        "size_bytes": 2991254,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-040",
+        "name": "aasha_snakes_ladders-3",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\aasha_snakes_ladders-3.html",
+        "sha256": "ca461e1e57782cd305f50102037b915fbb429bb16a896dcc66ab24f7bee7855f",
+        "size_bytes": 2991254,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-041",
+        "name": "aasha_snakes_ladders",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\aasha_snakes_ladders.html",
+        "sha256": "ca461e1e57782cd305f50102037b915fbb429bb16a896dcc66ab24f7bee7855f",
+        "size_bytes": 2991254,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-042",
+        "name": "aasha-phonics",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\aasha-phonics.html",
+        "sha256": "272b0e96b8dff7da9145537c9c1a5ce2e176d53e3390f0dd4f0a6f4c96b6a021",
+        "size_bytes": 84418,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-043",
+        "name": "algebraic_expressions_class8",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\algebraic_expressions_class8.html",
+        "sha256": "e40fe5f7b2a133a2a4d80e8842d4c7ac7bc80d7612fbf572b0c6c9ac686b8e8d",
+        "size_bytes": 182018,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-044",
+        "name": "Algebraic_Expressions_Identities_Class8_Gamified_v1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Algebraic_Expressions_Identities_Class8_Gamified_v1.html",
+        "sha256": "d3749e17682e5d7275d5c0cceb2c9ab53549dd1c5c0cd67e6bdea1001f4dc87a",
+        "size_bytes": 115905,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-045",
+        "name": "buddy_room_virtual_pet",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\buddy_room_virtual_pet.html",
+        "sha256": "7f4bf96ae65cb5da45bffae6eab2a535aedf39c997eb43f40e876300dea0605d",
+        "size_bytes": 391881,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-046",
+        "name": "business_studies_class12_ch1_ch2",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\business_studies_class12_ch1_ch2.html",
+        "sha256": "48b2f6ac84fd4ceb173aa98c4555e7f462b07989d4f97c8fca72d640417995b9",
+        "size_bytes": 190723,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-047",
+        "name": "CBSE_Class10_Math_All_14_Chapters_Deep_v2",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\CBSE_Class10_Math_All_14_Chapters_Deep_v2.html",
+        "sha256": "d0dcf8eca8e6ff007f35a4b317406ad427b7be6628bfbf0316c8cc1b156e8ce5",
+        "size_bytes": 302399,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-048",
+        "name": "CBSE_Class10_Math_All_14_Chapters",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\CBSE_Class10_Math_All_14_Chapters.html",
+        "sha256": "b2012880c99c825ae1f151d7ce070394abfa4214e10a43be1c3f9ae4fbd2f212",
+        "size_bytes": 276388,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-049",
+        "name": "Chapter1_Indian_Economy_Eve_of_Independence (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Chapter1_Indian_Economy_Eve_of_Independence (1).html",
+        "sha256": "a1b2d9db98cd9b40a3fba837559c1cd6660f964260be2fc726b201b6f61038a0",
+        "size_bytes": 207107,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-050",
+        "name": "Chapter1_Indian_Economy_Eve_of_Independence",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Chapter1_Indian_Economy_Eve_of_Independence.html",
+        "sha256": "a1b2d9db98cd9b40a3fba837559c1cd6660f964260be2fc726b201b6f61038a0",
+        "size_bytes": 207107,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-051",
+        "name": "Chapter1_Real_Numbers (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Chapter1_Real_Numbers (1).html",
+        "sha256": "a93fc1c405e76abb8e914d2f85e34570a761910473fd8a06da297b308ba556d2",
+        "size_bytes": 222372,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-052",
+        "name": "Chapter1_Real_Numbers",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Chapter1_Real_Numbers.html",
+        "sha256": "43c134c9cace479824498c46fc7e9f60ea120c0d73e108a26283cebaa8681ece",
+        "size_bytes": 120902,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-053",
+        "name": "Chapter2_National_Income_Accounting (1) (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Chapter2_National_Income_Accounting (1) (1).html",
+        "sha256": "55c9dd6712c78016e2a00cb7ddff08c40b5bcbe25963b3528d6bcee93cdf9530",
+        "size_bytes": 188120,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-054",
+        "name": "Chapter2_National_Income_Accounting (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Chapter2_National_Income_Accounting (1).html",
+        "sha256": "55c9dd6712c78016e2a00cb7ddff08c40b5bcbe25963b3528d6bcee93cdf9530",
+        "size_bytes": 188120,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-055",
+        "name": "Chapter2_National_Income_Accounting (2) (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Chapter2_National_Income_Accounting (2) (1).html",
+        "sha256": "55c9dd6712c78016e2a00cb7ddff08c40b5bcbe25963b3528d6bcee93cdf9530",
+        "size_bytes": 188120,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-056",
+        "name": "Chapter2_National_Income_Accounting (2)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Chapter2_National_Income_Accounting (2).html",
+        "sha256": "55c9dd6712c78016e2a00cb7ddff08c40b5bcbe25963b3528d6bcee93cdf9530",
+        "size_bytes": 188120,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-057",
+        "name": "Chapter2_National_Income_Accounting (3)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Chapter2_National_Income_Accounting (3).html",
+        "sha256": "f8abf4a3364b3a7e4e7e898857ba309c37c3610b2ea331c15e44437cc89d9564",
+        "size_bytes": 127835,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-058",
+        "name": "Chapter2_National_Income_Accounting",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Chapter2_National_Income_Accounting.html",
+        "sha256": "f8abf4a3364b3a7e4e7e898857ba309c37c3610b2ea331c15e44437cc89d9564",
+        "size_bytes": 127835,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-059",
+        "name": "Chapter2_Polynomials (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Chapter2_Polynomials (1).html",
+        "sha256": "3d22b948b706c328e8746a5c37243f19cd7bc1107fee8c5460d35526cf219f78",
+        "size_bytes": 211694,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-060",
+        "name": "Chapter2_Polynomials",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Chapter2_Polynomials.html",
+        "sha256": "c1954e65a0d4033a950304af76cafa92508171a0d52f88a388c5423d0d5d693b",
+        "size_bytes": 110224,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-061",
+        "name": "Chapter3_LPG_Learning",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Chapter3_LPG_Learning.html",
+        "sha256": "5eff24eefb60e9eac4e55b8e68b7f9e32b57e2a3b5f14ea448f21b3d05233e46",
+        "size_bytes": 200519,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-062",
+        "name": "Class10_Maths_Trigonometry_Learning (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class10_Maths_Trigonometry_Learning (1).html",
+        "sha256": "354fe190f680567671e8cce528374b012f2b25c4f3d9a724bc939c4f058b81c0",
+        "size_bytes": 161148,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-063",
+        "name": "Class10_Maths_Trigonometry_Learning",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class10_Maths_Trigonometry_Learning.html",
+        "sha256": "248a6ee5aaf6d6aaaf023737542fa846f80feb324732ae1c06f8060225b9c8c0",
+        "size_bytes": 107981,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-064",
+        "name": "Class12_Accountancy_Partner_Arena",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class12_Accountancy_Partner_Arena.html",
+        "sha256": "cfb6339b7ecf3dfe7384721602bdf705e1c7b56682ca95d80931f8e4e7d3bd6a",
+        "size_bytes": 1386197,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Arena",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-065",
+        "name": "Class12_Accountancy_Partner_Learning (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class12_Accountancy_Partner_Learning (1).html",
+        "sha256": "b33da77edafc4b5f34d3cf911f71dd9dc189d1d4a41b9db8873e185064ecdbcc",
+        "size_bytes": 487037,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-066",
+        "name": "Class12_Accountancy_Partner_Learning (2)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class12_Accountancy_Partner_Learning (2).html",
+        "sha256": "8fea61b05168ac40def763ce366920fd05fff49ae77f24d68fbc33e641b4de63",
+        "size_bytes": 509837,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-067",
+        "name": "Class12_Accountancy_Partner_Learning",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class12_Accountancy_Partner_Learning.html",
+        "sha256": "587266a1b5a63d6b553ad27e7ba4bb4f3e9f103f203a44b31d9ad6407d3339c5",
+        "size_bytes": 476647,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-068",
+        "name": "Class12_Accountancy_PSR_Arena",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class12_Accountancy_PSR_Arena.html",
+        "sha256": "ed3e9476da4c9f7291a5c1594f35407d72350f34aff0a09e684ca25d3dfb6366",
+        "size_bytes": 1419194,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Arena",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-069",
+        "name": "Class12_Accountancy_PSR_Learning",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class12_Accountancy_PSR_Learning.html",
+        "sha256": "0a8cb8732bd7dea9b3e07050caf30344d082a168fc08759b9532bfc9c78c8e45",
+        "size_bytes": 540548,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-070",
+        "name": "Class12_BST_Directing_Learning",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class12_BST_Directing_Learning.html",
+        "sha256": "dae6c749198f523a577a8cae6480443f4874f49881ad716f3d9e634f8a2b7dcb",
+        "size_bytes": 99451,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-071",
+        "name": "Class2_Computer_Arena",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class2_Computer_Arena.html",
+        "sha256": "765b5e4f96e144db07b12c68b945b1236594d9f783ab1bc791169d42626902e6",
+        "size_bytes": 1120748,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Arena",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-072",
+        "name": "Class2_GK_Arena",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class2_GK_Arena.html",
+        "sha256": "83af4aa992a35d292b0d52027d831bbee9d45962004731b8b83306a1cf365ff0",
+        "size_bytes": 1241574,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Arena",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-073",
+        "name": "Class3_English_Cricket",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class3_English_Cricket.html",
+        "sha256": "6641e8dba50eb5abe95026b2505f0e136fa605c86d9921021628be67e0fb3e79",
+        "size_bytes": 488921,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Cricket",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-074",
+        "name": "Class4_EVS_Arena",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class4_EVS_Arena.html",
+        "sha256": "abbecef9ec362db39c06cb33d0e9fd2d4576a8a9dd034012dd48b19cdcf0d484",
+        "size_bytes": 1174353,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Arena",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-075",
+        "name": "Class6_Maths_DataHandling_Learning (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class6_Maths_DataHandling_Learning (1).html",
+        "sha256": "7f90ebaad541a58b334a2c35a71122afe364b8ee12a00738fee84ebca1ce2cb4",
+        "size_bytes": 79486,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-076",
+        "name": "Class6_Maths_DataHandling_Learning",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class6_Maths_DataHandling_Learning.html",
+        "sha256": "7f90ebaad541a58b334a2c35a71122afe364b8ee12a00738fee84ebca1ce2cb4",
+        "size_bytes": 79486,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-077",
+        "name": "Class8_Agriculture_Learning",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Agriculture_Learning.html",
+        "sha256": "554d0238d514c8f1d801372f9d42ac36c6b3acfa060a1b64abaa9cff9bff0ae7",
+        "size_bytes": 115915,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-078",
+        "name": "Class8_Computer_Cpp_Cricket (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Computer_Cpp_Cricket (1).html",
+        "sha256": "2d8d37bf7aab6c90c81e4c86d1655cad96c65b479bfa2e1c89638e597bc623b1",
+        "size_bytes": 37353,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Cricket",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-079",
+        "name": "Class8_Computer_Cpp_Cricket",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Computer_Cpp_Cricket.html",
+        "sha256": "2808000c113dadd8c2f13cd8586a1c794106ebb35b9632db27cd10d1a3f4a418",
+        "size_bytes": 34478,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Cricket",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-080",
+        "name": "Class8_Computer_Cpp_Learning (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Computer_Cpp_Learning (1).html",
+        "sha256": "bea8fdd589cc613f47fdbc4a3ba6f16da9c58e7765fa02f703b0bc08cc5a1f30",
+        "size_bytes": 84612,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-081",
+        "name": "Class8_Computer_Cpp_Learning",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Computer_Cpp_Learning.html",
+        "sha256": "bea8fdd589cc613f47fdbc4a3ba6f16da9c58e7765fa02f703b0bc08cc5a1f30",
+        "size_bytes": 84612,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-082",
+        "name": "Class8_Computer_Cricket (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Computer_Cricket (1).html",
+        "sha256": "8c359ae9f9c8d0962490638b2bfc2059b7e7f5501dcfe9685d7bb5c8a5665b4e",
+        "size_bytes": 238646,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Cricket",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-083",
+        "name": "Class8_Computer_Cricket (2)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Computer_Cricket (2).html",
+        "sha256": "d9047ee1e87ae63e4188695a5fd592bcc1362ca868d9a108e83262eee3a24bbc",
+        "size_bytes": 426072,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Cricket",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-084",
+        "name": "Class8_Computer_Cricket",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Computer_Cricket.html",
+        "sha256": "caca10a87af98a339b2b4f195eab4c2b9d0420e7a58e28b67f332d258eb351cf",
+        "size_bytes": 200738,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Cricket",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-085",
+        "name": "Class8_Computer_Learning",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Computer_Learning.html",
+        "sha256": "44c037034fc8c73680f04322abb93a0e6dee9ed416478eabf0fa29f50cbb8dff",
+        "size_bytes": 573529,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-086",
+        "name": "Class8_Hindi_Cricket",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Hindi_Cricket.html",
+        "sha256": "a352cf2f7fc78312fd506ddd267f0f3edf4fb35d83db631515c59573e687b5f9",
+        "size_bytes": 320456,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Cricket",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-087",
+        "name": "Class8_Hindi_Fighter",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Hindi_Fighter.html",
+        "sha256": "3c31a2c51dd898d5f9881ccc891605f3ee11f2137416cb684f914fdd7de63ee6",
+        "size_bytes": 318031,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Fighter",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-088",
+        "name": "Class8_Maths_Mensuration_Fighter (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Maths_Mensuration_Fighter (1).html",
+        "sha256": "6967758cb1be8cca28b059a5b8fe1ecea3bddd1729980bb176a50f78b3dd6396",
+        "size_bytes": 26414,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Fighter",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-089",
+        "name": "Class8_Maths_Mensuration_Fighter",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Maths_Mensuration_Fighter.html",
+        "sha256": "6967758cb1be8cca28b059a5b8fe1ecea3bddd1729980bb176a50f78b3dd6396",
+        "size_bytes": 26414,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Fighter",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-090",
+        "name": "Class8_Maths_Mensuration_Learning (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Maths_Mensuration_Learning (1).html",
+        "sha256": "d15df357b5a3fe670c215d01d9f9155c3832e8db33e6be26346fdc89c9f0c49d",
+        "size_bytes": 45426,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-091",
+        "name": "Class8_Maths_Mensuration_Learning",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Maths_Mensuration_Learning.html",
+        "sha256": "d15df357b5a3fe670c215d01d9f9155c3832e8db33e6be26346fdc89c9f0c49d",
+        "size_bytes": 45426,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-092",
+        "name": "Class8_Maths_Proportion_Arena",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Maths_Proportion_Arena.html",
+        "sha256": "a621e1491543aea0195cea32c2a10a633c516d02b373bff358a5131779c6314e",
+        "size_bytes": 1238034,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Arena",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-093",
+        "name": "Class8_Maths_Proportion_Learning",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Maths_Proportion_Learning.html",
+        "sha256": "c82ad193c2a38a4c5c122fea06d20cebcd10ee5f04d76408933374ac423958e5",
+        "size_bytes": 349481,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-094",
+        "name": "Class8_Science_Cricket",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Science_Cricket.html",
+        "sha256": "a2a9a11a1135aa4221e0d4c8532e00cef99ad426b1dfc4ddc6e9d7c6b17af06e",
+        "size_bytes": 361858,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Cricket",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-095",
+        "name": "Class8_Science_ForceMatter_Learning",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Science_ForceMatter_Learning.html",
+        "sha256": "7ff645cef7482e6336990feb10974e349d50260446a14e789c1c2f37c5034c46",
+        "size_bytes": 86259,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-096",
+        "name": "Class8_Science_RocketLaunch",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_Science_RocketLaunch.html",
+        "sha256": "9cacc4a314b014265fb5f1e5c092ea0337d45c3e810c1044cc036bdc43fc81f3",
+        "size_bytes": 31369,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-097",
+        "name": "Class8_SST_Cricket_Revision",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_SST_Cricket_Revision.html",
+        "sha256": "e8df2f89d909a44136bfb69f728c259f7fd91551f144266d91d3a44477ef4ac6",
+        "size_bytes": 55481,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Cricket",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-098",
+        "name": "Class8_SST_Parliament_Learning (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_SST_Parliament_Learning (1).html",
+        "sha256": "af27c2e526d068d02fc01f7e0a7589a994b809131ba636cfb31ac556f66bd670",
+        "size_bytes": 101402,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-099",
+        "name": "Class8_SST_Parliament_Learning",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Class8_SST_Parliament_Learning.html",
+        "sha256": "d9a04871d9fff83a8d5b0634acdeb17b60cae7502aafbf926bb3a41e7dde351a",
+        "size_bytes": 74302,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Learning",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-100",
+        "name": "Comparing_Quantities_Class8_Gamified_v1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Comparing_Quantities_Class8_Gamified_v1.html",
+        "sha256": "baa6101746533219de1e6a0019b17d593211ee61ad4688e5304294fdbdba199c",
+        "size_bytes": 119272,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-101",
+        "name": "ComparingQuantities_Percentage_Class8_Gamified_v5",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\ComparingQuantities_Percentage_Class8_Gamified_v5.html",
+        "sha256": "a33da49b4824b5fc6c1a8000a54a4bde4c3ca8aeb6ae7b1079d980d59b3b7a0f",
+        "size_bytes": 170294,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-102",
+        "name": "Cubes_CubeRoots_Class8_Gamified_v1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Cubes_CubeRoots_Class8_Gamified_v1.html",
+        "sha256": "0d5230350ed63d581ac434f65c228555e02ba07982027711033338126fb7c802",
+        "size_bytes": 109294,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-103",
+        "name": "data-handling-class6 (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\data-handling-class6 (1).html",
+        "sha256": "841c5db7f6288ef7c4e794358a38fb3ddb7cc2c804a9ca04230a1a5c99b6fa0f",
+        "size_bytes": 237264,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-104",
+        "name": "data-handling-class6-1 (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\data-handling-class6-1 (1).html",
+        "sha256": "841c5db7f6288ef7c4e794358a38fb3ddb7cc2c804a9ca04230a1a5c99b6fa0f",
+        "size_bytes": 237264,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-105",
+        "name": "data-handling-class6-1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\data-handling-class6-1.html",
+        "sha256": "841c5db7f6288ef7c4e794358a38fb3ddb7cc2c804a9ca04230a1a5c99b6fa0f",
+        "size_bytes": 237264,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-106",
+        "name": "data-handling-class6",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\data-handling-class6.html",
+        "sha256": "841c5db7f6288ef7c4e794358a38fb3ddb7cc2c804a9ca04230a1a5c99b6fa0f",
+        "size_bytes": 237264,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-107",
+        "name": "economics revision",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\economics revision.html",
+        "sha256": "ba5bfaa7f62af3d833dfbd00dc06f2646a353bfacb123af65b8d3d521f5569c2",
+        "size_bytes": 238846,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-108",
+        "name": "Electricity_Magnetic_Heating_Class8_Gamified_v1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Electricity_Magnetic_Heating_Class8_Gamified_v1.html",
+        "sha256": "8779d1d89947066b0cbc2d639d15e90d9e981fcc3a44eae597a70bd5ef6284b5",
+        "size_bytes": 105304,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-109",
+        "name": "English8_Arena_Fighter",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\English8_Arena_Fighter.html",
+        "sha256": "18e031b00a0641b3ef031caf969f62c3597ec9792e28f17dbcbe9c014aa1c311",
+        "size_bytes": 1128440,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Arena",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-110",
+        "name": "Exploring_Forces_Class8_Gamified_v1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Exploring_Forces_Class8_Gamified_v1.html",
+        "sha256": "a2b072b762329cf9724262a8d045fba1e3ea5806dcc912de3fc11a84955013c7",
+        "size_bytes": 97109,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-111",
+        "name": "Fractions_Gamified_v5 (2)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Fractions_Gamified_v5 (2).html",
+        "sha256": "c45d1fd34a2a9d781f7c8f04dbb12df0a5e5ad8fa63c18a5d9a5f9e841105c68",
+        "size_bytes": 6705976,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-112",
+        "name": "Fractions_Gamified_v5 (3)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Fractions_Gamified_v5 (3).html",
+        "sha256": "a3d3066af92a093ba0374a1a45697a5a7cd59ddbf36295f5a8c5db5d062e7568",
+        "size_bytes": 6737167,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-113",
+        "name": "Fractions_Gamified_v5_allinone",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Fractions_Gamified_v5_allinone.html",
+        "sha256": "ed32b69107c7a252b483fed8433832d31a32057e4522263c99b45a8c61b34f99",
+        "size_bytes": 6705083,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-114",
+        "name": "Fractions_Gamified_v5_fixed",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Fractions_Gamified_v5_fixed.html",
+        "sha256": "904b798370c16e1846ad8fda90499131b6ec43f46757f3f3421603c1f08cdb3b",
+        "size_bytes": 115827,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-115",
+        "name": "Fractions_Gamified_v5",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Fractions_Gamified_v5.html",
+        "sha256": "fa019080ca1c535f0e20928bab1379ed19d0f8e43d48ab378ffdfc3b734e7895",
+        "size_bytes": 6705458,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-116",
+        "name": "fractions-equality_en",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\fractions-equality_en.html",
+        "sha256": "e2b4abacffd72af744a7da5201b5a744289a523ecf75942664750acffbf75931",
+        "size_bytes": 2426090,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_1_sim",
+        "category": "PhET_Standalone",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": true,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-117",
+        "name": "fractions-mixed-numbers_en",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\fractions-mixed-numbers_en.html",
+        "sha256": "3003ace618a9c7e55aeacd3b545b9a408519d30fc9be67d90ca70ff4b1f1681b",
+        "size_bytes": 2513783,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_1_sim",
+        "category": "PhET_Standalone",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": true,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-118",
+        "name": "gamified-bst-management-assessment (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\gamified-bst-management-assessment (1).html",
+        "sha256": "61a358a36f2666fcbaa7ec35a7f3df92ccdf6e7dfad55c5e9142c08043252888",
+        "size_bytes": 361894,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-119",
+        "name": "gamified-bst-management-assessment",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\gamified-bst-management-assessment.html",
+        "sha256": "61a358a36f2666fcbaa7ec35a7f3df92ccdf6e7dfad55c5e9142c08043252888",
+        "size_bytes": 361894,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-120",
+        "name": "gamified-journal-entry-assessment (1) (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\gamified-journal-entry-assessment (1) (1).html",
+        "sha256": "e0730bcde1d10d1c91234f45fc9ba4d85fcff3740043332ae5fd6e8e4a433032",
+        "size_bytes": 290107,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-121",
+        "name": "gamified-journal-entry-assessment (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\gamified-journal-entry-assessment (1).html",
+        "sha256": "e0730bcde1d10d1c91234f45fc9ba4d85fcff3740043332ae5fd6e8e4a433032",
+        "size_bytes": 290107,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-122",
+        "name": "gamified-journal-entry-assessment",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\gamified-journal-entry-assessment.html",
+        "sha256": "26368a1c99ee35bb1e67dafb5b4c739fefcf4bc6e4bdb2c6579c4b8ec17b27cb",
+        "size_bytes": 289222,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-123",
+        "name": "gamified-macro-ch1-national-income (1) (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\gamified-macro-ch1-national-income (1) (1).html",
+        "sha256": "a98bc2da343f73fb64bf9f1d88c31e7f30568d15f608755a3feac235db28f98b",
+        "size_bytes": 444203,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-124",
+        "name": "gamified-macro-ch1-national-income (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\gamified-macro-ch1-national-income (1).html",
+        "sha256": "a98bc2da343f73fb64bf9f1d88c31e7f30568d15f608755a3feac235db28f98b",
+        "size_bytes": 444203,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-125",
+        "name": "gamified-macro-ch1-national-income (2)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\gamified-macro-ch1-national-income (2).html",
+        "sha256": "a98bc2da343f73fb64bf9f1d88c31e7f30568d15f608755a3feac235db28f98b",
+        "size_bytes": 444203,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-126",
+        "name": "gamified-macro-ch1-national-income",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\gamified-macro-ch1-national-income.html",
+        "sha256": "a98bc2da343f73fb64bf9f1d88c31e7f30568d15f608755a3feac235db28f98b",
+        "size_bytes": 444203,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-127",
+        "name": "Health_Ultimate_Treasure_Class8_Gamified_v1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Health_Ultimate_Treasure_Class8_Gamified_v1.html",
+        "sha256": "e6bec2f1a1c00e7c184dfcda58d7f085bc17fb5acccc370a4df5c9344eb377f1",
+        "size_bytes": 119138,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-128",
+        "name": "History_V5_Final_Chapter1_Grade6",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\History_V5_Final_Chapter1_Grade6.html",
+        "sha256": "fa90c667a62a5b5f9ae56e631421ed75bfe9c3b27423556577ca3741d6a4b14a",
+        "size_bytes": 85751,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-129",
+        "name": "Invisible_Living_World_Class8_Gamified_v1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Invisible_Living_World_Class8_Gamified_v1.html",
+        "sha256": "c43ed932badb5c4ca4cc1742cacd37bd7ba751a4b4e67ff52bdebe5975150f93",
+        "size_bytes": 119776,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-130",
+        "name": "Lines_Angles_Class5_Gamified_v1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Lines_Angles_Class5_Gamified_v1.html",
+        "sha256": "dc2b40136a5fb60e6332419daf2845509390037670d34ed154af9d3a580c1bb5",
+        "size_bytes": 105042,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-131",
+        "name": "lle_demo",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\lle_demo.html",
+        "sha256": "f24cfe126b24419cbaa28347debe299b992c984f4cb4c3331f8adce32e9a51c7",
+        "size_bytes": 8463,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-132",
+        "name": "Mensuration_Class8_Gamified_v1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Mensuration_Class8_Gamified_v1.html",
+        "sha256": "1b7a1e8f22d8642a11191558368f6d594b122f4b2b3d04e499b7b3c832bdd383",
+        "size_bytes": 114592,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-133",
+        "name": "NCERT_Class12_Economics_Chapter1_AASHA_Intera (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\NCERT_Class12_Economics_Chapter1_AASHA_Intera (1).html",
+        "sha256": "d69a68f9e3330e8f40be243ac6bc7d1c0f39164a310336e35fd8b0a3f74641e9",
+        "size_bytes": 45334,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-134",
+        "name": "NCERT_Class12_Economics_Chapter1_AASHA_Intera",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\NCERT_Class12_Economics_Chapter1_AASHA_Intera.html",
+        "sha256": "d69a68f9e3330e8f40be243ac6bc7d1c0f39164a310336e35fd8b0a3f74641e9",
+        "size_bytes": 45334,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-135",
+        "name": "PairOfLinearEquations_Class10_Aasha",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\PairOfLinearEquations_Class10_Aasha.html",
+        "sha256": "9b0a294db67ca6e9eebdad80a6f9b698aba6a578b22b649eff9112cb66267d58",
+        "size_bytes": 109060,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-136",
+        "name": "Patterns_Mathematics_Class5_v2_Gamified (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Patterns_Mathematics_Class5_v2_Gamified (1).html",
+        "sha256": "0906fa32d6ac6fe644c0e642b0680e9bd58808a66692b27510d116097379bddd",
+        "size_bytes": 122783,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-137",
+        "name": "Perimeter_Area_Gamified_v5 (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Perimeter_Area_Gamified_v5 (1).html",
+        "sha256": "c7b3b59d170215ad599c6ab65c4ba5f90e096ad2f8de6286ac3188b15b3f1b03",
+        "size_bytes": 135771,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-138",
+        "name": "Perimeter_Area_Gamified_v5 (2)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Perimeter_Area_Gamified_v5 (2).html",
+        "sha256": "067fec680b188f00fab1e98789099283b6dac4e68b2707122da6bda32e2cfe66",
+        "size_bytes": 158496,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-139",
+        "name": "Perimeter_Area_Gamified_v5_fixed",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Perimeter_Area_Gamified_v5_fixed.html",
+        "sha256": "126d96b78f88f198810019460b49aab0e0a19c6d1b5f53bb3ae46d6a111faf17",
+        "size_bytes": 134828,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-140",
+        "name": "Perimeter_Area_Gamified_v5",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Perimeter_Area_Gamified_v5.html",
+        "sha256": "43e213b3366832249266fbeb35128a6f1485f55061b8899f14efeeec851ed649",
+        "size_bytes": 135253,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-141",
+        "name": "Pico's Sky Run (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Pico's Sky Run (1).html",
+        "sha256": "f0ffd0f87a2c3c94bb03c77712214dd2f4eb56470f12b27cb5fb6c5c0a6cb39d",
+        "size_bytes": 45482,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-142",
+        "name": "Pico's Sky Run",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Pico's Sky Run.html",
+        "sha256": "f0ffd0f87a2c3c94bb03c77712214dd2f4eb56470f12b27cb5fb6c5c0a6cb39d",
+        "size_bytes": 45482,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-143",
+        "name": "Polynomials_Class10_Gamified_v5",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Polynomials_Class10_Gamified_v5.html",
+        "sha256": "ea08368bf47c9b05d35f5b6d6d550423616cada7ca52597092a09085b9a78977",
+        "size_bytes": 175754,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-144",
+        "name": "quadrilateral_en",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\quadrilateral_en.html",
+        "sha256": "25df595b61ac885e3a9acbc8e8c1fc7675686ff5e282aff69e749aad9cbe3fb3",
+        "size_bytes": 4527332,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_1_sim",
+        "category": "PhET_Standalone",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": true,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-145",
+        "name": "Rational Rumble (1) (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Rational Rumble (1) (1).html",
+        "sha256": "dd0fd4e911a93aac12ab0a021306f0879d90d1b2a48264878b62245f8b2ff750",
+        "size_bytes": 13995,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-146",
+        "name": "Rational Rumble (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Rational Rumble (1).html",
+        "sha256": "dd0fd4e911a93aac12ab0a021306f0879d90d1b2a48264878b62245f8b2ff750",
+        "size_bytes": 13995,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-147",
+        "name": "Rational Rumble (2) (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Rational Rumble (2) (1).html",
+        "sha256": "dd0fd4e911a93aac12ab0a021306f0879d90d1b2a48264878b62245f8b2ff750",
+        "size_bytes": 13995,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-148",
+        "name": "Rational Rumble (2)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Rational Rumble (2).html",
+        "sha256": "dd0fd4e911a93aac12ab0a021306f0879d90d1b2a48264878b62245f8b2ff750",
+        "size_bytes": 13995,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-149",
+        "name": "Rational Rumble (3)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Rational Rumble (3).html",
+        "sha256": "dd0fd4e911a93aac12ab0a021306f0879d90d1b2a48264878b62245f8b2ff750",
+        "size_bytes": 13995,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-150",
+        "name": "Rational Rumble 2 (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Rational Rumble 2 (1).html",
+        "sha256": "a416825f77bf14e7017906951d0c1f87ef9e510f69c635cf5ffb6326a6a7a2ef",
+        "size_bytes": 22984,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-151",
+        "name": "Rational Rumble 2",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Rational Rumble 2.html",
+        "sha256": "a416825f77bf14e7017906951d0c1f87ef9e510f69c635cf5ffb6326a6a7a2ef",
+        "size_bytes": 22984,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-152",
+        "name": "Rational Rumble",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Rational Rumble.html",
+        "sha256": "dd0fd4e911a93aac12ab0a021306f0879d90d1b2a48264878b62245f8b2ff750",
+        "size_bytes": 13995,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": false,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": false
+        }
+      },
+      {
+        "id": "PROTO-153",
+        "name": "SocialScience8_Arena",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\SocialScience8_Arena.html",
+        "sha256": "77982291b3d3d83e3c2f8d5a4e8241842e336e22c98d781053f2c960521b4d08",
+        "size_bytes": 1182083,
+        "within_20mib_budget": true,
+        "resource_layer": "none",
+        "category": "Arena",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": false,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-154",
+        "name": "Squares_SquareRoots_Class8_Gamified_v1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Squares_SquareRoots_Class8_Gamified_v1.html",
+        "sha256": "b93e80121ef19ad85790f38f227cdec0022abe9952fd1b72ae0143d32105a494",
+        "size_bytes": 114288,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-155",
+        "name": "START-HERE-v22 (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\START-HERE-v22 (1).html",
+        "sha256": "74d3fea7863a544bdfaa44c4fb8ac3a7b2276e5047a283ffb2c5189d52c2f94d",
+        "size_bytes": 174715,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-156",
+        "name": "START-HERE-v22",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\START-HERE-v22.html",
+        "sha256": "74d3fea7863a544bdfaa44c4fb8ac3a7b2276e5047a283ffb2c5189d52c2f94d",
+        "size_bytes": 174715,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-157",
+        "name": "START-HERE-v23 (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\START-HERE-v23 (1).html",
+        "sha256": "1ca1a66252f97380b6242e4647c90add3f30a3ea8f672d418a45c7991d97172d",
+        "size_bytes": 175393,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-158",
+        "name": "START-HERE-v23",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\START-HERE-v23.html",
+        "sha256": "1ca1a66252f97380b6242e4647c90add3f30a3ea8f672d418a45c7991d97172d",
+        "size_bytes": 175393,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-159",
+        "name": "START-HERE-v25 (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\START-HERE-v25 (1).html",
+        "sha256": "85134f6b2e9a49ab7e3e18359ab899dfc529f5a523210456230ace540fd039c4",
+        "size_bytes": 203099,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-160",
+        "name": "START-HERE-v25",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\START-HERE-v25.html",
+        "sha256": "85134f6b2e9a49ab7e3e18359ab899dfc529f5a523210456230ace540fd039c4",
+        "size_bytes": 203099,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-161",
+        "name": "TLN_Accounting_Class11_Unified_Master (1)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\TLN_Accounting_Class11_Unified_Master (1).html",
+        "sha256": "8ef20737fcfe23f1ed6112588e110e8ef2cf2d7fa2cbff2d4815d77e429b8159",
+        "size_bytes": 310978,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-162",
+        "name": "TLN_Accounting_Class11_Unified_Master (2)",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\TLN_Accounting_Class11_Unified_Master (2).html",
+        "sha256": "00c735dbd3411c01cef9b7db18bb6356c307e5ec64bfcddf9cb993df976fda6a",
+        "size_bytes": 416586,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": true,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      },
+      {
+        "id": "PROTO-163",
+        "name": "Visualising_Solid_Shapes_Class8_Gamified_v1",
+        "source_path": "H:\\My Drive\\HTML prototype learning\\Visualising_Solid_Shapes_Class8_Gamified_v1.html",
+        "sha256": "847e2f0437b7e270b0dcf35a31c7904cc775146af5952379ad17e28aeece0014",
+        "size_bytes": 114115,
+        "within_20mib_budget": true,
+        "resource_layer": "layer_2_2d_game_physics",
+        "category": "Other",
+        "capabilities": {
+          "has_wordpanel_or_wm": true,
+          "has_tts_speech_synthesis": false,
+          "has_canvas": true,
+          "has_phet_chipper": false,
+          "has_devanagari": true
+        }
+      }
+    ]
   }
 }

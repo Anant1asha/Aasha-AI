@@ -7,6 +7,7 @@ Output: raw_extract.json
 from __future__ import annotations
 
 import base64
+import hashlib
 import io
 import logging
 import re
@@ -14,19 +15,46 @@ from pathlib import Path
 from typing import Any
 
 from .base import BaseAgent
+from .deep_vectorizer import DeepOfflineVectorizer
 
 logger = logging.getLogger(__name__)
 
 
 class IngestAgent(BaseAgent):
-    """Extracts structured text from a PDF textbook."""
+    """Extracts structured text, figures, and OCR content from a PDF textbook."""
 
-    def __init__(self):
-        super().__init__(name="IngestAgent", stage="ingest", llm=None)
+    def __init__(self, llm: Any | None = None):
+        super().__init__(name="IngestAgent", stage="ingest", llm=llm)
 
     @property
     def requires_llm(self) -> bool:
         return False
+
+    @staticmethod
+    def _ocr_page_image(png_bytes: bytes) -> str:
+        """Best-effort offline OCR using rapidocr-onnxruntime or pytesseract if available."""
+        try:
+            from rapidocr_onnxruntime import RapidOCR  # type: ignore
+
+            engine = RapidOCR()
+            result, _ = engine(png_bytes)
+            if result:
+                return "\n".join(str(item[1]) for item in result if len(item) >= 2 and item[1]).strip()
+        except Exception:
+            pass
+
+        try:
+            import pytesseract  # type: ignore
+            from PIL import Image
+
+            img = Image.open(io.BytesIO(png_bytes))
+            txt = pytesseract.image_to_string(img, lang="eng+hin")
+            if txt and txt.strip():
+                return txt.strip()
+        except Exception:
+            pass
+
+        return ""
 
 
     def _extract_pdf_fallback(self, pdf_path: Path) -> dict[str, Any]:
@@ -85,30 +113,20 @@ class IngestAgent(BaseAgent):
                 "page_count": raw_extract["page_count"],
                 "heading_count": len(raw_extract["headings"]),
                 "figure_count": 0,
+                "exercise_count": len(raw_extract["exercises"]),
             }
 
         doc = fitz.open(str(pdf_path))
         page_count = len(doc)
-
-        # Check if scanned (no extractable text)
-        total_text = ""
-        for page in doc:
-            total_text += page.get_text()
-        if len(total_text.strip()) < 50:
-            self.log("WARNING: PDF appears to be scanned (minimal text). Marking as failed.")
-            doc.close()
-            return {
-                "output_file": "",
-                "error": "PDF appears to be scanned (no extractable text). OCR is not supported in MVP.",
-                "page_count": page_count,
-            }
+        offline = bool(context.get("offline", False))
+        source_sha256 = hashlib.sha256(pdf_path.read_bytes()).hexdigest()
 
         pages = []
         headings = []
         exercises = []
         figures = []
 
-        # Collect font sizes for heading detection
+        # Collect font sizes for heading detection across digital text pages
         all_sizes = []
         for page in doc:
             blocks = page.get_text("dict")["blocks"]
@@ -119,8 +137,89 @@ class IngestAgent(BaseAgent):
                             all_sizes.append(span["size"])
         median_size = sorted(all_sizes)[len(all_sizes) // 2] if all_sizes else 12.0
 
+        use_vision = (
+            not offline
+            and self.llm is not None
+            and hasattr(self.llm, "complete_vision")
+            and callable(getattr(self.llm, "is_9router_alive", None))
+            and self.llm.is_9router_alive()
+        )
+
         for page_num, page in enumerate(doc, 1):
             text = page.get_text("text")
+
+            if len(text.strip()) < 50:
+                vision_data: dict[str, Any] | None = None
+                if use_vision:
+                    try:
+                        rect = page.rect
+                        scale = min(1.5, 1000.0 / max(1.0, float(rect.width)))
+                        pix = page.get_pixmap(matrix=fitz.Matrix(scale, scale), alpha=False)
+                        jpeg_bytes = pix.tobytes("jpeg", jpg_quality=70)
+                        b64_img = base64.b64encode(jpeg_bytes).decode("ascii")
+                        vision_data = self.llm.complete_vision(
+                            system="Extract all text, headings, formulas (LaTeX), and exercises from this textbook page as JSON.",
+                            user=f"Extract page {page_num} content.",
+                            image_b64=b64_img,
+                            mime_type="image/jpeg",
+                        )
+                    except Exception as e:
+                        self.log(f"Vision extraction failed on page {page_num} ({e}); falling back to DeepOfflineVectorizer")
+                        vision_data = None
+
+                if isinstance(vision_data, dict) and vision_data.get("text"):
+                    v_text = str(vision_data.get("text", "")).strip()
+                    for h in vision_data.get("headings") or []:
+                        if isinstance(h, dict) and h.get("text"):
+                            headings.append({
+                                "text": str(h["text"]),
+                                "page": page_num,
+                                "level": int(h.get("level", 2)),
+                            })
+                    v_exs = vision_data.get("exercises") or []
+                    if v_exs:
+                        exercises.append({
+                            "page": page_num,
+                            "heading": f"Exercises p.{page_num}",
+                            "questions": v_exs,
+                        })
+                    pages.append({
+                        "page_num": page_num,
+                        "text": v_text,
+                        "blocks": [{"x0": 0.0, "y0": 0.0, "x1": float(page.rect.width), "y1": float(page.rect.height), "text": v_text, "type": "text"}],
+                        "images": [],
+                    })
+                    continue
+
+                # Offline / fallback: DeepOfflineVectorizer + optional RapidOCR/Tesseract enrichment
+                vec = DeepOfflineVectorizer.vectorize_page(page, page_num, source_sha256)
+                vec_text = vec.get("text", "")
+                try:
+                    pix_ocr = page.get_pixmap(matrix=fitz.Matrix(2.0, 2.0), alpha=False)
+                    ocr_text = self._ocr_page_image(pix_ocr.tobytes("png"))
+                    if ocr_text and len(ocr_text) > len(vec_text):
+                        vec_text = f"{ocr_text}\n\n{vec_text}".strip()
+                except Exception:
+                    pass
+
+                headings.extend(vec.get("headings") or [])
+                figures.extend(vec.get("figures") or [])
+                if vec.get("exercises"):
+                    exercises.append({
+                        "page": page_num,
+                        "heading": f"Exercises p.{page_num}",
+                        "questions": vec["exercises"],
+                    })
+                pages.append({
+                    "page_num": page_num,
+                    "text": vec_text,
+                    "blocks": vec.get("blocks") or [],
+                    "images": vec.get("images") or [],
+                    "svg_data": vec.get("svg_data", ""),
+                    "source_ref": vec.get("source_ref", {}),
+                })
+                continue
+
             blocks_raw = page.get_text("dict")["blocks"]
 
             # Sort blocks by position (column then vertical)
@@ -227,4 +326,5 @@ class IngestAgent(BaseAgent):
             "page_count": page_count,
             "heading_count": len(headings),
             "figure_count": len(figures),
+            "exercise_count": len(exercises),
         }

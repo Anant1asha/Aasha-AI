@@ -15,6 +15,8 @@ export interface SimGeneratorConfig {
   topicSlug: string;
   grade: number;
   initialParams?: Record<string, any>;
+  resourceLayer?: string;
+  capabilityMatches?: Array<Record<string, any>>;
 }
 
 export class DomainSimGenerators {
@@ -70,7 +72,7 @@ export class DomainSimGenerators {
       return this.generateTenFrameSim(config);
     } else if (topic.includes('fraction') || topic.includes('pizza') || topic.includes('slice') || topic.includes('decimal')) {
       return this.generateFractionPizzaSim(config);
-    } else if (topic.includes('balance') || topic.includes('equation') || topic.includes('linear-equation') || topic.includes('scale')) {
+    } else if (topic.includes('balance') || topic.includes('equation') || topic.includes('linear-equation') || topic.includes('scale') || topic.includes('algebra') || topic.includes('expression')) {
       return this.generateBalanceEquationSim(config);
     } else if (topic.includes('number-line') || topic.includes('hunter') || topic.includes('jump') || topic.includes('integer') || topic.includes('factor') || topic.includes('multiple')) {
       return this.generateNumberHunterSim(config);

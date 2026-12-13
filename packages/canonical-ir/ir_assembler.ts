@@ -1,5 +1,6 @@
 import { CanonicalIR, validateCanonicalIR, AssessmentItem, MisconceptionEntity, ContentBlock, LearningObjective, LearnerAgencyContract, MotivationIntent, AccessibilityEnvelope, ExperienceAcceptanceContract, CapabilityRequirement, SourceInventoryItem, SourceCoverageEntry, SourceDocument } from './canonical_ir_schema.ts';
 import { MathInsulator } from '../aasha-rules/math_insulator.ts';
+import { classifyResourceLayer } from '../llm-router/laya_classifier.ts';
 
 function insulateOptionalTranslation(text?: string): string | undefined {
   if (!text) return undefined;
@@ -200,12 +201,26 @@ export class IRAssembler {
       };
     });
 
-    // Capability requirements are task/source inputs. Never assign a math-specific
-    // manipulative to every subject as a default.
-    const capability_requirements: CapabilityRequirement[] = (input.raw_capabilities || []).map((capability, idx) => ({
+    // Infer capability requirements via Laya System 1 layer classifier when omitted
+    let capability_requirements: CapabilityRequirement[] = (input.raw_capabilities || []).map((capability, idx) => ({
       ...capability,
       id: capability.id || `cap:${chapterPrefix}:sim_${idx + 1}`,
     }));
+    if (capability_requirements.length === 0) {
+      const layerPrompt = `${input.subject} Grade ${input.grade} ${input.title} ${input.raw_concepts.map((c) => c.name).join(' ')}`;
+      const inferredLayer = classifyResourceLayer(layerPrompt);
+      const defaultLayer = inferredLayer !== 'none' ? inferredLayer : 'layer_1_sim';
+      capability_requirements = [
+        {
+          id: `cap:${chapterPrefix}:sim_1`,
+          subject: input.subject,
+          grade: input.grade,
+          mechanics: ['interactive_lab', 'parameter_sliders', 'concept_simulations'],
+          interaction_model: defaultLayer,
+          offline_required: true,
+        },
+      ];
+    }
 
     // 6. Build Experience Graph
     const experience_graph = {

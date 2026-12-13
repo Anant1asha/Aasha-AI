@@ -52,9 +52,14 @@
 <body>
   <header class="top-bar">
     <strong>🌟 Aasha Learn (26 Chapters Offline • 544 Hindi LLE Terms)</strong>
-    <button id="btn-toggle-facilitator" style="min-width:44px;min-height:44px;padding:8px 12px;border-radius:8px;border:none;background:#ffffff;color:#0f766e;font-weight:700;cursor:pointer;">
-      🏫 Facilitator View
-    </button>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button id="btn-toggle-modules" style="min-width:44px;min-height:44px;padding:8px 12px;border-radius:8px;border:1px solid #ffffff;background:rgba(255,255,255,0.16);color:#ffffff;font-weight:700;cursor:pointer;">
+        📦 Modules / 3-Plane
+      </button>
+      <button id="btn-toggle-facilitator" style="min-width:44px;min-height:44px;padding:8px 12px;border-radius:8px;border:none;background:#ffffff;color:#0f766e;font-weight:700;cursor:pointer;">
+        🏫 Facilitator View
+      </button>
+    </div>
   </header>
   <div id="toast-mount" style="padding:0 16px;"></div>
   <main id="app-mount" style="padding:16px;"></main>
@@ -106,10 +111,14 @@
       scheduleSpacedRepetitionReview,
       renderFamilyProgressCertificateHtml,
       queuePdfFor7AgentCompilation,
+      uploadAndCompileStudioPdf,
       generateTeacherRemedialMicroPlaylist,
       renderVillageScienceFairShowcaseHtml,
       inspectChildHtmlAssetBudget,
-      syncNowWithServer
+      syncNowWithServer,
+      fetchVerifiedModulesCatalog,
+      fetchThreePlaneLoopStatus,
+      attachVerifiedModulesHubHandlers
     } from './src/app.js';
 
     const STORAGE_KEY = 'aasha_student_pwa_state_v2';
@@ -136,6 +145,28 @@
       mount.innerHTML = renderActiveTab(state, currentTab);
     }
     persistAndRefresh();
+    attachVerifiedModulesHubHandlers(mount, { apiBase: state.apiBase || '' });
+    (async function hydrateVerifiedModulesAnd3Plane() {
+      try {
+        const [catalog, statusData] = await Promise.all([
+          fetchVerifiedModulesCatalog(state.apiBase || ''),
+          fetchThreePlaneLoopStatus(state.apiBase || ''),
+        ]);
+        state.verifiedModulesCatalog = catalog;
+        state.threePlaneStatus = statusData;
+        state.cohortSummary = state.cohortSummary || {};
+        state.cohortSummary.threePlaneStatus = statusData;
+        persistAndRefresh();
+      } catch (_) {}
+    })();
+
+    const btnToggleModules = document.getElementById('btn-toggle-modules');
+    if (btnToggleModules) {
+      btnToggleModules.addEventListener('click', () => {
+        currentTab = currentTab === 'modules' ? 'home' : 'modules';
+        persistAndRefresh();
+      });
+    }
 
     document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
@@ -425,6 +456,29 @@
       } else if (action === 'queue-studio-pdf-compile') {
         const res = queuePdfFor7AgentCompilation(state, { pdfName: 'Chapter_Uploaded.pdf', subject: 'science', grade: 8, board: 'NCERT' });
         toastMount.innerHTML = `<div id="pdf-queue-toast" role="status" style="min-height:44px;padding:10px 14px;border-radius:10px;background:#e0e7ff;color:#312e81;margin-top:10px;font-weight:600;">📄 Queued ${res.latestJob.jobId} (${res.latestJob.assignedThemeName})</div>`;
+        persistAndRefresh();
+      } else if (action === 'upload-compile-studio-pdf') {
+        const fileEl = document.getElementById('studio-pdf-file-input');
+        const boardEl = document.getElementById('studio-pdf-board-select');
+        const gradeEl = document.getElementById('studio-pdf-grade-input');
+        const subjEl = document.getElementById('studio-pdf-subject-select');
+        const pinEl = document.getElementById('studio-pdf-staff-pin');
+        const statusEl = document.getElementById('studio-pdf-live-status');
+        const file = fileEl && fileEl.files ? fileEl.files[0] : null;
+        if (statusEl) statusEl.textContent = '⏳ Uploading PDF and running 7-Agent compilation...';
+        const res = await uploadAndCompileStudioPdf(state, {
+          file,
+          board: boardEl ? boardEl.value : 'NCERT',
+          grade: gradeEl ? Number(gradeEl.value) : 8,
+          subject: subjEl ? subjEl.value : 'science',
+          staffPin: pinEl ? pinEl.value : ''
+        });
+        if (res.ok) {
+          toastMount.innerHTML = `<div id="pdf-compile-toast" role="status" style="min-height:44px;padding:10px 14px;border-radius:10px;background:#dcfce7;color:#166534;margin-top:10px;font-weight:600;">✅ Compiled ${res.job.jobId} (${res.job.status})</div>`;
+        } else {
+          const msg = res.job?.errorReason || res.error || res.job?.status || 'Compilation requires teacher review';
+          toastMount.innerHTML = `<div id="pdf-compile-toast" role="alert" style="min-height:44px;padding:10px 14px;border-radius:10px;background:#fef3c7;color:#92400e;margin-top:10px;font-weight:600;">⚠️ ${res.job?.status || res.status}: ${msg}</div>`;
+        }
         persistAndRefresh();
       }
     });

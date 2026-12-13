@@ -62,16 +62,15 @@ function getOpenRouterKeys(): string[] {
 // ---------------------------------------------------------------------------
 
 const TIER1_FREE_POOL: string[] = [
-  process.env.DEFAULT_FREE_MODEL       ?? 'meta-llama/llama-3.1-8b-instruct:free',
-  process.env.FALLBACK_FREE_MODEL_1    ?? 'nvidia/nemotron-3.5-lightning:free',
-  process.env.FALLBACK_FREE_MODEL_2    ?? 'google/gemini-2.0-flash-exp:free',
+  process.env.DEFAULT_FREE_MODEL       ?? 'nvidia/nemotron-3.5-lightning:free',
+  process.env.FALLBACK_FREE_MODEL_1    ?? 'nvidia/nemotron-3.5-super-vl:free',
+  process.env.FALLBACK_FREE_MODEL_2    ?? 'google/gemma-4-31b-it:free',
 ];
 
 const TIER2_FREE_CODING_POOL: string[] = [
-  'qwen/qwen-2.5-coder-32b-instruct:free',
   'nvidia/nemotron-3.5-lightning:free',
-  'google/gemini-2.0-flash-exp:free',
-  'meta-llama/llama-3.1-8b-instruct:free',
+  'nvidia/nemotron-3.5-super-vl:free',
+  'google/gemma-4-31b-it:free',
 ];
 
 const BACKOFF_MS = parseInt(process.env.BATCH_RATE_LIMIT_BACKOFF_MS ?? '3000', 10);
@@ -135,10 +134,8 @@ const TIER_MULTIMODAL_9ROUTER_POOL: string[] = [
 ];
 
 const TIER_MULTIMODAL_FREE_POOL: string[] = [
-  'google/gemini-2.0-flash-exp:free',
   'nvidia/nemotron-3.5-super-vl:free',
-  'meta-llama/llama-3.2-11b-vision-instruct:free',
-  'meta-llama/llama-3.1-8b-instruct:free',
+  'nvidia/nemotron-3.5-lightning:free',
 ];
 
 function buildMessages(req: LLMRequest): { role: string; content: string | any[] }[] {
@@ -197,6 +194,13 @@ async function execute9Router(
           `→ Fast-cascading immediately to OpenRouter pool.`
         );
         throw new Error(`[9ROUTER_AUTH_FAIL] HTTP ${res.status}: ${body.slice(0, 200)}`);
+      }
+      // Upstream model unavailable (404 NOT_FOUND / rate-limit 429 from 9Router) — try the next model in the pool
+      if (res.status === 404 || body.includes('NOT_FOUND') || res.status === 429) {
+        if (attempt < pool.length - 1) {
+          console.warn(`[9ROUTER TIER ${tier}] Model ${model} unavailable upstream (HTTP ${res.status}); trying ${pool[(attempt + 1) % pool.length]}`);
+          return execute9Router(pool, req, tier, attempt + 1);
+        }
       }
       throw new Error(`[9ROUTER TIER ${tier}] HTTP ${res.status} (${model}): ${body.slice(0, 200)}`);
     }
