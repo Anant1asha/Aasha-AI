@@ -2,13 +2,13 @@
   "schema_version": "2.1.0",
   "cache_version": "aasha-student-pwa-v2.2",
   "learn_arena_count": 26,
-  "generated_at_utc": "2026-12-13T18:49:29.715Z",
+  "generated_at_utc": "2026-12-14T18:10:24.883Z",
   "total_assets": 65,
   "certified_html5_modules_count": 21,
-  "total_precache_bytes": 28639188,
+  "total_precache_bytes": 28572433,
   "under_20mib_ceiling": true,
   "zero_external_urls": true,
-  "merkle_root_sha256": "cde58eb662ffa856aafed24b7b934cb2eb6935f28c4f9257c98e7b2e5abe0361",
+  "merkle_root_sha256": "01a502d8451c6faed4b35de61033a7c712c2fbc2fce390e925e8b07207e1940d",
   "assets": [
     {
       "rel_path": "AASHA_Visual_Mass_Harvest_Phase3/E2E_Regression_G39_Golden_Master_Hub_v5.html",
@@ -97,8 +97,8 @@
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G06-MATH-CH07-FRACTIONS_Arena.html",
-      "size_bytes": 1424466,
-      "sha256": "c628b86d029f4e0be89849873955d7d812907ff8b9851bcd39f4ba2556a29d49"
+      "size_bytes": 1419313,
+      "sha256": "f37c4dfa9912c890b85fa97cf9558e11d25f5aa1cf19ad64e30310930602776b"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G06-MATH-CH07-FRACTIONS_Interactive_v5.html",
@@ -107,13 +107,13 @@
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G06-MATH-CH07-FRACTIONS_Learning.html",
-      "size_bytes": 549434,
-      "sha256": "eb59a3766f2edeeb5af313bac434e8eb1df37ab38e08ddaab4b50e79e2d0d734"
+      "size_bytes": 546401,
+      "sha256": "a34622384da494a27ddc822e279d237b4c91341200e5eb348bfcdb379082a525"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G07-MATH-CH11-PERIMETER-AREA_Arena.html",
-      "size_bytes": 1424544,
-      "sha256": "d316885e73276466823a19e38763fe88f4be536628eecb15f110c40e83f0f878"
+      "size_bytes": 1419391,
+      "sha256": "87b6fb18812127a39c8175dc3549bc1bf80ff92b5a31d6c6346e30c8589a78e6"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G07-MATH-CH11-PERIMETER-AREA_Interactive_v5.html",
@@ -122,13 +122,13 @@
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G07-MATH-CH11-PERIMETER-AREA_Learning.html",
-      "size_bytes": 549158,
-      "sha256": "0a1d168deecd0c48ce89e2797158f57325847a63300cb934be7d0a79f04fe42a"
+      "size_bytes": 546125,
+      "sha256": "d7f4c51f77679ce56ac0bcd2b5497ea3b2ae9d9221adee3eea1d54901c64a0dd"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G08-MATH-CH08-COMPARING-QUANTITIES_Arena.html",
-      "size_bytes": 1424783,
-      "sha256": "313ffca9998c8471be428098bf4f9c72c480eaf024c1e3dda06cfeb86309f433"
+      "size_bytes": 1419630,
+      "sha256": "c4ac5dd74446d8d5b024a979eaeda5e65e09937b85bcdf5ee66f77ace53554af"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G08-MATH-CH08-COMPARING-QUANTITIES_Interactive_v5.html",
@@ -137,13 +137,13 @@
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G08-MATH-CH08-COMPARING-QUANTITIES_Learning.html",
-      "size_bytes": 549476,
-      "sha256": "3ec901a57cae4b14912f84d47f0cd89dc8ae77653c05ab714a4669c5374ba20d"
+      "size_bytes": 546443,
+      "sha256": "b6bf6f0020a703a845a8dc7e3d75f1860114e2fc4d4ce584e7ed437175165025"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G09-SCI-CH08-FORCE-MOTION_Arena.html",
-      "size_bytes": 1425027,
-      "sha256": "e80ae188d3fe2a231fcadfe562a35e7eb3a237f7c12df08ad0621ce344e63e65"
+      "size_bytes": 1419874,
+      "sha256": "645887c8f2009382d982041eac40c2f8122435e4c12cb8a11cad82cadf68d37d"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G09-SCI-CH08-FORCE-MOTION_Interactive_v5.html",
@@ -152,13 +152,13 @@
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G09-SCI-CH08-FORCE-MOTION_Learning.html",
-      "size_bytes": 549426,
-      "sha256": "cd080c3b3627e02dd651e25374a7e86b3978ec879a706132e6e014beb7e83f71"
+      "size_bytes": 546393,
+      "sha256": "ebaa9b2bed8fe8645575e780728a8509f1ed89faa29049039623d1dc9de247dc"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G09-SCI-CH10-WORK-ENERGY_Arena.html",
-      "size_bytes": 1424982,
-      "sha256": "2f2d1bf9166262a5a9db894b83a864ef35fa708b6f9876d25da80a8fdedf14bb"
+      "size_bytes": 1419829,
+      "sha256": "2ee7bebe524901171f7909374ca6b1eee2088becb2c5aef8e6d4ebdfd4bf509b"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G09-SCI-CH10-WORK-ENERGY_Interactive_v5.html",
@@ -167,13 +167,13 @@
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G09-SCI-CH10-WORK-ENERGY_Learning.html",
-      "size_bytes": 549427,
-      "sha256": "73c0fb8b5284076a3b485e640d6c31ae049742571ec170ce3103b13f0868b425"
+      "size_bytes": 546394,
+      "sha256": "e380fe2673fd916c4808879d9a5ec1cb961d1b6888a0d339042af5aab980c3aa"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G10-MATH-CH02-POLYNOMIALS_Arena.html",
-      "size_bytes": 1425045,
-      "sha256": "11fda0b6346b21732534b7283fcfca3b9163790b4acf97b12b157db096dcd41f"
+      "size_bytes": 1419892,
+      "sha256": "4c50e226096ff519e77e1a8bff8d655fc974b4538b99ad169fd3b06c39b9ad0a"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G10-MATH-CH02-POLYNOMIALS_Interactive_v5.html",
@@ -182,13 +182,13 @@
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G10-MATH-CH02-POLYNOMIALS_Learning.html",
-      "size_bytes": 549530,
-      "sha256": "666ce155e482dcaccc03af40e7a87b4ac5af12fc48a426ac9e654a331cb37b3b"
+      "size_bytes": 546497,
+      "sha256": "8ff5b6eebad7e40c635963e69852ce23685f8b5dade2592acd2c862f1e4049cb"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G10-SCI-CH06-LIFE-PROCESSES-PHOTOSYNTHESIS_Arena.html",
-      "size_bytes": 1425246,
-      "sha256": "f5014772ef3df7b694a248c91930258183bbedfda94c07621286c017c4d1c9a3"
+      "size_bytes": 1420093,
+      "sha256": "d04632b10aae2e1f7fbe903f4eac5063f7b85f68fa36d8dcd52e78e174c8ca2f"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G10-SCI-CH06-LIFE-PROCESSES-PHOTOSYNTHESIS_Interactive_v5.html",
@@ -197,8 +197,8 @@
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G10-SCI-CH06-LIFE-PROCESSES-PHOTOSYNTHESIS_Learning.html",
-      "size_bytes": 549609,
-      "sha256": "7e792d073cf90ea3debd6fefab01bd545bcb7745d93c7ca87319197f4a1bfd33"
+      "size_bytes": 546576,
+      "sha256": "8ff5f74f373abed8332474230bcda85989d655746011cac4daf8e08956b8c29b"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G10-SCI-CH12-ELECTRICITY-OHMS-LAW_Arena.html",
@@ -207,13 +207,13 @@
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G10-SCI-CH12-ELECTRICITY-OHMS-LAW_Interactive_v5.html",
-      "size_bytes": 35398,
-      "sha256": "301ade6ae493b405bcbcca56fa2e60099cded36cc4f688359e031fca17690001"
+      "size_bytes": 35280,
+      "sha256": "8487ff3f7f366ba7caf6d0ebb4305bfaccbba944e30dc898fd9a79e1ad7ea09c"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCERT-G10-SCI-CH12-ELECTRICITY-OHMS-LAW_Learning.html",
-      "size_bytes": 549574,
-      "sha256": "cc2bcf560a84c23c947e712b3537cc965f94279315fc4056f02958446ae1dbc3"
+      "size_bytes": 546541,
+      "sha256": "31a0d46e2d3ea98f560d59c163135eab1be6b96ac892a48e8f716822d25f8269"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCVET-PSSCIVE-L3-IT-DIGITAL-VILLAGE-LEDGER_Arena.html",
@@ -222,13 +222,13 @@
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCVET-PSSCIVE-L3-IT-DIGITAL-VILLAGE-LEDGER_Interactive_v5.html",
-      "size_bytes": 39332,
-      "sha256": "6c200a5bfe8b9c07724277eb1d651ec5904498f6c65699aa4d5bd8749845de0e"
+      "size_bytes": 39214,
+      "sha256": "b8748a0ed14e43375ca793b97743f3fac7939e27e5c8540ae2be4983f3efe078"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCVET-PSSCIVE-L3-IT-DIGITAL-VILLAGE-LEDGER_Learning.html",
-      "size_bytes": 549592,
-      "sha256": "5330d02b13ca180accb7dbb71f56fd0d04a662e7a0a58dd1adf8392b043f1ed3"
+      "size_bytes": 546559,
+      "sha256": "aba4bad160e926743971e312cf40015da18f1a010cabb67d2f6a413e8b7d5aa3"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCVET-PSSCIVE-L4-AGRI-PRECISION-DRIP-JAL-SEVA_Arena.html",
@@ -237,13 +237,13 @@
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCVET-PSSCIVE-L4-AGRI-PRECISION-DRIP-JAL-SEVA_Interactive_v5.html",
-      "size_bytes": 37763,
-      "sha256": "377f9269cf3c5f414ce83e76f5abc00edb2b0e0e59c61c5cea851242f2680ff9"
+      "size_bytes": 37645,
+      "sha256": "58a55b854fdc16a4fcfed1e5dac712a7104a47160d0c5fba38b6352f96d98854"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/NCVET-PSSCIVE-L4-AGRI-PRECISION-DRIP-JAL-SEVA_Learning.html",
-      "size_bytes": 549864,
-      "sha256": "145c06deff47a2a27a4f77185f139cef98ed67c16c223d2db7fa30a87bcb7416"
+      "size_bytes": 546831,
+      "sha256": "c95d2acb419e6c8a21719f630ad53bb293566d5195d7a9e1bbc2de0fea5c6b90"
     },
     {
       "rel_path": "Aasha-AI/aasha-pipeline-with-master-json/output/g3_10chapter_pack/teas_content.db.gz",
