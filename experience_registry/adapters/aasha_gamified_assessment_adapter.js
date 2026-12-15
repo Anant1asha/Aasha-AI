@@ -328,7 +328,9 @@ class AashaGamifiedAssessmentAdapter extends AashaExperienceAdapter {
         });
       }
       if (options.length === 0) options = ['Option A', 'Option B'];
-      if (!correctAnswer && options.length > 0) correctAnswer = options[0];
+      if (!correctAnswer) {
+        throw new Error(`Missing correctAnswer for question "${q.id || `q_${idx}`}"`);
+      }
 
       return {
         id: q.id || `q_${idx}`,

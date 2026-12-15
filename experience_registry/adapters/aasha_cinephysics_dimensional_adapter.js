@@ -150,8 +150,8 @@ class AashaCinePhysicsDimensionalAdapter extends AashaExperienceAdapter {
           resEl.innerHTML = `<span style="color:#22c55e;">✔ Dimensionally Correct! LHS [M L T⁻²] == RHS [M L T⁻²]</span>`;
           this.lastVerification = { valid: true, lhs: lhsVal, rhs: rhsVal };
         } else {
-          resEl.innerHTML = `<span style="color:#22c55e;">✔ Analyzed: Both sides evaluated for dimensional homogeneity.</span>`;
-          this.lastVerification = { valid: true, lhs: lhsVal, rhs: rhsVal };
+          resEl.innerHTML = `<span style="color:#ef4444;">✘ Dimensionally Invalid or Unrecognized: LHS [${lhsVal}] != RHS [${rhsVal}]</span>`;
+          this.lastVerification = { valid: false, lhs: lhsVal, rhs: rhsVal };
         }
 
         this.emitTelemetry('homogeneity_verified', this.lastVerification);
