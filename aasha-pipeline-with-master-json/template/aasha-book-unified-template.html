@@ -157,6 +157,7 @@ button.gold{background:linear-gradient(180deg,#ffc247,#e0a52c);color:#2a1c00;bor
 
   <!-- VIEW 2: LAB & QUEST -->
   <section id="view-lab" class="view-pane">
+    <aasha-game-arena id="aashaArenaRoot" data-mode="dnd_prodigy"></aasha-game-arena>
     <aasha-game-quest id="aashaQuestRoot" data-chapter-id="book" data-tier="APPRENTICE" data-target-xp="100">
       <section id="aasha-k12-study-platform" data-chapter-id="book">
         <div style="height:8px;background:#1e293b;border-radius:99px;overflow:hidden;margin-bottom:10px;">
@@ -448,6 +449,222 @@ if (typeof HTMLElement !== "undefined" && typeof customElements !== "undefined" 
     playAudioChime(chord) { AashaAudio.playSfx(chord === "success" ? "ok" : "tap"); }
   }
   customElements.define("aasha-game-quest", AashaGameQuest);
+}
+
+if (typeof HTMLElement !== "undefined" && typeof customElements !== "undefined" && !customElements.get("aasha-game-arena")) {
+  class AashaGameArena extends HTMLElement {
+    connectedCallback() {
+      this.mode = this.getAttribute("data-mode") || "dnd_prodigy";
+      this.bossHp = 100;
+      this.maxBossHp = 100;
+      this.heroHp = 100;
+      this.streak = 0;
+      this.stars = 0;
+      this.petXp = 0;
+      this.shake = 0;
+      this.heroX = 120;
+      this.bossX = 480;
+      this.heroState = "idle";
+      this.bossState = "idle";
+      this.stateTimer = 0;
+      this.banner = "";
+      this.bannerTimer = 0;
+      this.particles = [];
+      this.floaters = [];
+      this.t = 0;
+
+      this.innerHTML =
+        '<div style="margin-bottom:12px;padding:12px;border-radius:16px;background:#0f172a;border:1px solid #334155;color:#f8fafc;font-family:system-ui,sans-serif;">' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+        '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+        '<button type="button" data-arena-mode="khan_kids" style="min-height:44px;min-width:44px;padding:6px 12px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;font-weight:600;">Khan Kids</button>' +
+        '<button type="button" data-arena-mode="dnd_prodigy" style="min-height:44px;min-width:44px;padding:6px 12px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;font-weight:600;">D&amp;D / Prodigy</button>' +
+        '<button type="button" data-arena-mode="street_fighter" style="min-height:44px;min-width:44px;padding:6px 12px;border-radius:10px;border:1px solid #475569;background:#1e293b;color:#fff;cursor:pointer;font-weight:600;">Street Fighter</button>' +
+        '</div>' +
+        '<div style="display:flex;gap:6px;">' +
+        '<button type="button" data-arena-test="hit" style="min-height:44px;min-width:44px;padding:6px 12px;border-radius:10px;border:1px solid #10b981;background:#064e3b;color:#a7f3d0;cursor:pointer;font-weight:600;">⚡ Cast / Attack</button>' +
+        '<button type="button" data-arena-test="miss" style="min-height:44px;min-width:44px;padding:6px 12px;border-radius:10px;border:1px solid #f59e0b;background:#451a03;color:#fde68a;cursor:pointer;font-weight:600;">🛡️ Guard / Hint</button>' +
+        '</div></div>' +
+        '<canvas width="640" height="220" style="width:100%;height:auto;border-radius:12px;background:#020617;display:block;border:1px solid #1e293b;"></canvas>' +
+        '<div style="margin-top:8px;font-size:13px;color:#cbd5e1;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">' +
+        '<span>Mode: <strong data-arena-mode-label>' + this.mode + '</strong></span>' +
+        '<span>Streak: <strong data-arena-streak>0</strong> | Stars: <strong data-arena-stars>0</strong> | Pet XP: <strong data-arena-xp>0</strong></span>' +
+        '</div></div>';
+
+      this.canvas = this.querySelector("canvas");
+      this.ctx = this.canvas ? this.canvas.getContext("2d") : null;
+
+      this.querySelectorAll("[data-arena-mode]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          this.mode = btn.getAttribute("data-arena-mode") || "dnd_prodigy";
+          const lbl = this.querySelector("[data-arena-mode-label]");
+          if (lbl) lbl.textContent = this.mode;
+          this.banner = this.mode.replace("_", " ").toUpperCase();
+          this.bannerTimer = 55;
+        });
+      });
+
+      const hitBtn = this.querySelector('[data-arena-test="hit"]');
+      if (hitBtn) hitBtn.addEventListener("click", () => this.resolveTurn(true, "medium"));
+      const missBtn = this.querySelector('[data-arena-test="miss"]');
+      if (missBtn) missBtn.addEventListener("click", () => this.resolveTurn(false, "easy"));
+
+      this.startLoop();
+    }
+
+    disconnectedCallback() {
+      if (this.rafId) cancelAnimationFrame(this.rafId);
+    }
+
+    resolveTurn(correct, difficulty) {
+      if (correct) {
+        this.streak += 1;
+        this.heroState = "attack";
+        this.bossState = "hurt";
+        this.stateTimer = 22;
+        this.shake = this.mode === "street_fighter" ? 12 : 6;
+        const dmg = difficulty === "hard" ? 32 : difficulty === "medium" ? 22 : 14;
+        this.bossHp = Math.max(0, this.bossHp - dmg);
+        if (this.bossHp === 0) {
+          this.bossHp = this.maxBossHp;
+          this.banner = "BOSS DEFEATED! +1 STAR";
+          this.stars += 1;
+        } else if (this.mode === "khan_kids") {
+          this.stars += 1;
+          this.banner = "AWESOME! +1 STAR";
+        } else if (this.mode === "street_fighter") {
+          this.banner = this.streak >= 2 ? this.streak + "x COMBO!" : "HIT!";
+        } else {
+          this.banner = "SPELL HIT: -" + dmg + " HP";
+        }
+        this.petXp += 10 + this.streak * 5;
+        this.bannerTimer = 60;
+        this.spawnVfx(this.bossX, 110, this.mode === "khan_kids" ? "#fbbf24" : "#38bdf8");
+        this.floaters.push({ x: this.bossX, y: 70, text: this.mode === "khan_kids" ? "⭐ +1" : "-" + dmg, life: 45, color: "#4ade80" });
+        if (typeof AashaAudio !== "undefined") AashaAudio.playSfx("ok");
+      } else {
+        this.streak = 0;
+        this.bossState = "attack";
+        this.stateTimer = 18;
+        this.banner = this.mode === "khan_kids" ? "TRY A CLUE!" : "GUARD! USE HINT";
+        this.bannerTimer = 55;
+        this.floaters.push({ x: this.heroX, y: 75, text: "HINT?", life: 45, color: "#fbbf24" });
+        if (typeof AashaAudio !== "undefined") AashaAudio.playSfx("tap");
+      }
+
+      const sEl = this.querySelector("[data-arena-streak]");
+      const stEl = this.querySelector("[data-arena-stars]");
+      const xpEl = this.querySelector("[data-arena-xp]");
+      if (sEl) sEl.textContent = String(this.streak);
+      if (stEl) stEl.textContent = String(this.stars);
+      if (xpEl) xpEl.textContent = String(this.petXp);
+    }
+
+    spawnVfx(x, y, color) {
+      for (let i = 0; i < 18; i++) {
+        const ang = (Math.PI * 2 * i) / 18;
+        const spd = 2 + Math.random() * 4;
+        this.particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 28, color });
+      }
+    }
+
+    startLoop() {
+      const tick = () => {
+        this.t += 0.08;
+        if (this.ctx && this.canvas) {
+          const ctx = this.ctx;
+          const w = this.canvas.width;
+          const h = this.canvas.height;
+          ctx.clearRect(0, 0, w, h);
+
+          ctx.save();
+          if (this.shake > 0) {
+            ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
+            this.shake *= 0.85;
+            if (this.shake < 0.5) this.shake = 0;
+          }
+
+          // Arena backdrop
+          const grad = ctx.createLinearGradient(0, 0, 0, h);
+          grad.addColorStop(0, this.mode === "khan_kids" ? "#1e3a8a" : this.mode === "street_fighter" ? "#3b0764" : "#0f172a");
+          grad.addColorStop(1, "#020617");
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          // Ground floor
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(0, 172, w, 48);
+
+          if (this.stateTimer > 0) {
+            this.stateTimer--;
+            if (this.stateTimer === 0) {
+              this.heroState = "idle";
+              this.bossState = "idle";
+            }
+          }
+
+          const heroOffset = this.heroState === "attack" ? 65 : 0;
+          const bossOffset = this.bossState === "attack" ? -45 : 0;
+          const bob = Math.sin(this.t) * 4;
+
+          // Hero
+          ctx.fillStyle = "#38bdf8";
+          ctx.fillRect(this.heroX + heroOffset, 96 + bob, 48, 76);
+          ctx.fillStyle = "#e0f2fe";
+          ctx.fillRect(this.heroX + heroOffset + 28, 108 + bob, 12, 10);
+
+          // Boss
+          ctx.fillStyle = this.bossState === "hurt" ? "#fda4af" : "#f43f5e";
+          ctx.fillRect(this.bossX + bossOffset, 78 - bob, 68, 94);
+          ctx.fillStyle = "#fef08a";
+          ctx.fillRect(this.bossX + bossOffset + 12, 96 - bob, 14, 12);
+
+          // Boss HP Bar
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(420, 24, 180, 16);
+          ctx.fillStyle = "#22c55e";
+          ctx.fillRect(422, 26, 176 * (this.bossHp / this.maxBossHp), 12);
+
+          // Particles
+          for (let i = this.particles.length - 1; i >= 0; i--) {
+            const p = this.particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            p.life--;
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, 6, 6);
+            if (p.life <= 0) this.particles.splice(i, 1);
+          }
+
+          // Floating numbers
+          for (let i = this.floaters.length - 1; i >= 0; i--) {
+            const f = this.floaters[i];
+            f.y -= 0.9;
+            f.life--;
+            ctx.font = "bold 18px system-ui, sans-serif";
+            ctx.fillStyle = f.color;
+            ctx.fillText(f.text, f.x, f.y);
+            if (f.life <= 0) this.floaters.splice(i, 1);
+          }
+
+          // Banner
+          if (this.bannerTimer > 0) {
+            this.bannerTimer--;
+            ctx.font = "bold 20px system-ui, sans-serif";
+            ctx.fillStyle = "#fde047";
+            ctx.textAlign = "center";
+            ctx.fillText(this.banner, w / 2, 46);
+            ctx.textAlign = "left";
+          }
+
+          ctx.restore();
+        }
+        this.rafId = requestAnimationFrame(tick);
+      };
+      this.rafId = requestAnimationFrame(tick);
+    }
+  }
+  customElements.define("aasha-game-arena", AashaGameArena);
 }
 </script>
 

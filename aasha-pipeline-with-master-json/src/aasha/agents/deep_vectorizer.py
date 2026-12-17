@@ -879,8 +879,8 @@ class DeepOfflineVectorizer:
 
             return "2"
 
-    @staticmethod
-    def _count_enclosed_loops(glyph_crop: Image.Image, w: int, h: int) -> int:
+    @classmethod
+    def _count_enclosed_loops(cls, glyph_crop: Image.Image, w: int, h: int) -> int:
         """Count enclosed white regions inside a binary glyph mask."""
         # Simple flood-fill on background margin from (0,0)
         # Pixels not reached by flood-fill and not stroke are inside a loop
@@ -1166,7 +1166,7 @@ class DeepOfflineVectorizer:
                 fr, fg, fb = int(fill_color[0] * 255), int(fill_color[1] * 255), int(fill_color[2] * 255)
                 fill_hex = f"#{fr:02x}{fg:02x}{fb:02x}"
 
-            width_val = max(1.0, float(d.get("width", 1.5)))
+            width_val = max(1.0, float(d.get("width") or 1.5))
 
             for item in d.get("items", []):
                 cmd = item[0]
